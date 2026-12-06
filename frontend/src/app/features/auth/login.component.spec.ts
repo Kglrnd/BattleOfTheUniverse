@@ -97,4 +97,14 @@ describe('LoginComponent', () => {
 
     expect(login).not.toHaveBeenCalled();
   });
+
+  it('tells the user when the account is temporarily locked after too many attempts', async () => {
+    const lockedLogin: ReturnType<typeof vi.fn> = vi.fn(() => throwError(() => ({ status: 429 })));
+    const { fixture } = await setup(lockedLogin);
+    fixture.componentInstance['form'].setValue({ username: 'player', password: 'whatever' });
+
+    fixture.componentInstance.submit();
+
+    expect(fixture.componentInstance['errorMessage']()).toBe('auth.login.tooManyAttempts');
+  });
 });

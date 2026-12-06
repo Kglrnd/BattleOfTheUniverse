@@ -28,6 +28,10 @@ export class AdminUsersComponent {
   protected readonly loading = this.usersResource.isLoading;
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly savingUserId = signal<number | null>(null);
+  /** The most recently issued invite link - shown once, since the backend only keeps its hash. */
+  protected readonly issuedInvite = signal<{ username: string; url: string; expiresAt: string } | null>(null);
+  protected readonly invitingUserId = signal<number | null>(null);
+  protected readonly copied = signal(false);
 
   protected readonly currentUserId = this.auth.currentUser()?.id ?? null;
   protected readonly isAdmin = this.auth.isAdmin;
@@ -57,6 +61,45 @@ export class AdminUsersComponent {
         this.errorMessage.set(err.error?.message ?? this.transloco.translate('admin.users.changeRoleError'));
       }
     });
+  }
+
+  createInvite(user: AdminUserView): void {
+    if (this.invitingUserId()) {
+      return;
+    }
+    this.errorMessage.set(null);
+    this.copied.set(false);
+    this.invitingUserId.set(user.id);
+    this.api.createInvite(user.id).subscribe({
+      next: (invite) => {
+        this.invitingUserId.set(null);
+        this.issuedInvite.set({
+          username: user.username,
+          url: `${window.location.origin}/invite/${invite.token}`,
+          expiresAt: invite.expiresAt
+        });
+      },
+      error: (err) => {
+        this.invitingUserId.set(null);
+        this.errorMessage.set(err.error?.message ?? this.transloco.translate('admin.users.inviteError'));
+      }
+    });
+  }
+
+  copyInvite(): void {
+    const invite = this.issuedInvite();
+    if (!invite) {
+      return;
+    }
+    navigator.clipboard?.writeText(invite.url).then(
+      () => this.copied.set(true),
+      () => this.copied.set(false)
+    );
+  }
+
+  dismissInvite(): void {
+    this.issuedInvite.set(null);
+    this.copied.set(false);
   }
 
   formatCreatedAt(createdAt: string): string {

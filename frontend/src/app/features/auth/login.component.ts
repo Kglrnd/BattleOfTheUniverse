@@ -47,9 +47,11 @@ export class LoginComponent {
           }
         });
       },
-      error: () => {
+      error: (err) => {
         this.submitting.set(false);
-        this.errorMessage.set(this.transloco.translate('auth.login.invalidCredentials'));
+        this.errorMessage.set(
+          this.transloco.translate(err?.status === 429 ? 'auth.login.tooManyAttempts' : 'auth.login.invalidCredentials')
+        );
       }
     });
   }

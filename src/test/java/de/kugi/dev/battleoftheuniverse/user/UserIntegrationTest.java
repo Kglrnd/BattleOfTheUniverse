@@ -107,6 +107,59 @@ class UserIntegrationTest {
     }
 
     @Test
+    void adminIssuedInviteLinkSetsThePasswordExactlyOnce() throws Exception {
+        Admin admin = bootstrapAdmin();
+        String username = register();
+        Long playerId = userRepository.findByUsername(username).orElseThrow().getId();
+
+        MvcResult issued = mockMvc.perform(post("/api/admin/users/" + playerId + "/invite")
+                        .session(admin.session())
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.expiresAt").exists())
+                .andReturn();
+        String token = jsonMapper.readTree(issued.getResponse().getContentAsString()).get("token").asString();
+
+        mockMvc.perform(get("/api/auth/invite/" + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value(username));
+
+        mockMvc.perform(post("/api/auth/invite/" + token)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(Map.of("password", "invited-password-1"))))
+                .andExpect(status().isNoContent());
+
+        login(username, "invited-password-1");
+        mockMvc.perform(get("/api/auth/invite/" + token))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Invite link is invalid or expired"));
+        mockMvc.perform(post("/api/auth/invite/" + token)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(Map.of("password", "another-password-1"))))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void unknownInviteTokensAreRejected() throws Exception {
+        mockMvc.perform(get("/api/auth/invite/not-a-real-token"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void nonAdminsCannotIssueInviteLinks() throws Exception {
+        String username = register();
+        MockHttpSession session = login(username, "password123");
+        Long ownId = userRepository.findByUsername(username).orElseThrow().getId();
+
+        mockMvc.perform(post("/api/admin/users/" + ownId + "/invite")
+                        .session(session)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void nonAdminsCannotListUsers() throws Exception {
         String username = register();
         MockHttpSession session = login(username, "password123");

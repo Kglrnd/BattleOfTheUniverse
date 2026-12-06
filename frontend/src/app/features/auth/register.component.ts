@@ -5,6 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 
 import { AuthService } from '../../core/auth.service';
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '../../core/password-policy';
 import { UniverseApiService } from '../universe/universe-api.service';
 
 @Component({
@@ -30,7 +31,7 @@ export class RegisterComponent {
   protected readonly form = this.fb.nonNullable.group({
     username: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(50)]],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]]
+    password: ['', [Validators.required, Validators.minLength(MIN_PASSWORD_LENGTH), Validators.maxLength(MAX_PASSWORD_LENGTH)]]
   });
 
   constructor() {

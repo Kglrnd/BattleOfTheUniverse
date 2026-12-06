@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { AdminUserView, Role } from '../../core/models';
+import { AdminUserView, InviteLinkView, Role } from '../../core/models';
 
 @Injectable({ providedIn: 'root' })
 export class AdminUsersApiService {
@@ -10,6 +10,11 @@ export class AdminUsersApiService {
 
   list(): Observable<AdminUserView[]> {
     return this.http.get<AdminUserView[]>('/api/admin/users');
+  }
+
+  /** Issues a one-time link to set the user's password (replaces a pending one). */
+  createInvite(id: number): Observable<InviteLinkView> {
+    return this.http.post<InviteLinkView>(`/api/admin/users/${id}/invite`, null);
   }
 
   changeRole(id: number, role: Role): Observable<AdminUserView> {

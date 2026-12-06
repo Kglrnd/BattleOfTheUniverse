@@ -5,6 +5,20 @@
     <p class="error">{{ errorMessage() }}</p>
   }
 
+  @if (issuedInvite(); as invite) {
+    <div class="card invite-card" role="status">
+      <div class="card-content">
+        <p class="invite-title">{{ t('inviteFor', { username: invite.username }) }}</p>
+        <div class="invite-link-row">
+          <input class="input invite-link" [value]="invite.url" readonly [attr.aria-label]="t('inviteLinkLabel')" (focus)="$any($event.target).select()" />
+          <button type="button" class="btn btn-primary" (click)="copyInvite()">{{ copied() ? t('copied') : t('copy') }}</button>
+        </div>
+        <p class="invite-hint">{{ t('inviteHint', { expiresAt: formatCreatedAt(invite.expiresAt) }) }}</p>
+        <button type="button" class="btn" (click)="dismissInvite()">{{ t('dismiss') }}</button>
+      </div>
+    </div>
+  }
+
   @if (loading()) {
     <p>{{ t('loading') }}</p>
   } @else if (users().length === 0) {
@@ -19,6 +33,9 @@
             <th>{{ t('colRole') }}</th>
             <th>{{ t('colActive') }}</th>
             <th>{{ t('colCreated') }}</th>
+            @if (isAdmin()) {
+              <th>{{ t('colAccess') }}</th>
+            }
           </tr>
         </thead>
         <tbody>
@@ -46,6 +63,19 @@
               </td>
               <td>{{ user.active ? t('yes') : t('no') }}</td>
               <td>{{ formatCreatedAt(user.createdAt) }}</td>
+              @if (isAdmin()) {
+                <td>
+                  <button
+                    type="button"
+                    class="btn btn-small"
+                    [disabled]="invitingUserId() === user.id"
+                    [attr.title]="t('inviteTitle')"
+                    (click)="createInvite(user)"
+                  >
+                    {{ t('invite') }}
+                  </button>
+                </td>
+              }
             </tr>
           }
         </tbody>

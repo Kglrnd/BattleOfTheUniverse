@@ -51,7 +51,8 @@
       "submit": "Log in",
       "noAccountYet": "No account yet?",
       "registerLink": "Register",
-      "invalidCredentials": "Invalid username or password."
+      "invalidCredentials": "Invalid username or password.",
+      "tooManyAttempts": "Too many failed attempts. Please try again in 15 minutes."
     },
     "register": {
       "title": "Register",
@@ -63,6 +64,20 @@
       "loginLink": "Log in",
       "registrationFailed": "Registration failed.",
       "registrationClosed": "Registration is currently closed. Please check back later."
+    },
+    "invite": {
+      "title": "Set up your account",
+      "checking": "Checking link …",
+      "invalid": "This invite link is invalid, expired or has already been used.",
+      "askAdmin": "Please ask the admin for a new link.",
+      "loginLink": "Go to login",
+      "welcome": "Welcome, {{username}}! Choose your password now.",
+      "password": "Password",
+      "confirmPassword": "Repeat password",
+      "minLength": "At least {{min}} characters.",
+      "mismatch": "The two passwords do not match.",
+      "submit": "Set password and start",
+      "failed": "Could not set the password."
     }
   },
   "admin": {
@@ -80,7 +95,17 @@
       "yes": "Yes",
       "no": "No",
       "loadError": "Failed to load users.",
-      "changeRoleError": "Failed to change role."
+      "changeRoleError": "Failed to change role.",
+      "colAccess": "Access",
+      "invite": "Invite link",
+      "inviteTitle": "Creates a one-time link through which the player sets their (new) password. A link still pending becomes invalid.",
+      "inviteFor": "Invite link for {{username}}",
+      "inviteLinkLabel": "Invite link",
+      "copy": "Copy",
+      "copied": "Copied ✓",
+      "inviteHint": "Single use, valid until {{expiresAt}}. Send it over a private channel – it is only shown here once.",
+      "dismiss": "Close",
+      "inviteError": "Could not create the invite link."
     },
     "planets": {
       "title": "Planets",

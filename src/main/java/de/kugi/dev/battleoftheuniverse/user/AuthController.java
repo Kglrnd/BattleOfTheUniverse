@@ -2,6 +2,8 @@ package de.kugi.dev.battleoftheuniverse.user;
 
 import de.kugi.dev.battleoftheuniverse.user.dto.AppSettingsView;
 import de.kugi.dev.battleoftheuniverse.user.dto.ChangePasswordRequest;
+import de.kugi.dev.battleoftheuniverse.user.dto.InviteView;
+import de.kugi.dev.battleoftheuniverse.user.dto.RedeemInviteRequest;
 import de.kugi.dev.battleoftheuniverse.user.dto.RegisterRequest;
 import de.kugi.dev.battleoftheuniverse.user.dto.UpdateLanguageRequest;
 import jakarta.validation.Valid;
@@ -10,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -30,6 +33,7 @@ public class AuthController {
     private final UserService userService;
     private final UserMapper userMapper;
     private final AppSettingsService appSettingsService;
+    private final InviteService inviteService;
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
@@ -41,6 +45,19 @@ public class AuthController {
     @GetMapping("/registration-status")
     public AppSettingsView registrationStatus() {
         return new AppSettingsView(appSettingsService.isRegistrationEnabled());
+    }
+
+    /** Public: whose account a one-time invite link is for (404 if invalid, expired or already used). */
+    @GetMapping("/invite/{token}")
+    public InviteView invite(@PathVariable String token) {
+        return new InviteView(inviteService.userFor(token).getUsername());
+    }
+
+    /** Public: sets the account's password and consumes the link; the client then logs in normally. */
+    @PostMapping("/invite/{token}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void redeemInvite(@PathVariable String token, @Valid @RequestBody RedeemInviteRequest request) {
+        inviteService.redeem(token, request.password());
     }
 
     @GetMapping("/me")

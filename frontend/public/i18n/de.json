@@ -51,7 +51,8 @@
       "submit": "Anmelden",
       "noAccountYet": "Noch kein Konto?",
       "registerLink": "Registrieren",
-      "invalidCredentials": "Ungültiger Benutzername oder Passwort."
+      "invalidCredentials": "Ungültiger Benutzername oder Passwort.",
+      "tooManyAttempts": "Zu viele fehlgeschlagene Versuche. Bitte in 15 Minuten erneut versuchen."
     },
     "register": {
       "title": "Registrieren",
@@ -63,6 +64,20 @@
       "loginLink": "Anmelden",
       "registrationFailed": "Registrierung fehlgeschlagen.",
       "registrationClosed": "Die Registrierung ist derzeit geschlossen. Bitte schau später wieder vorbei."
+    },
+    "invite": {
+      "title": "Konto einrichten",
+      "checking": "Link wird geprüft …",
+      "invalid": "Dieser Einladungslink ist ungültig, abgelaufen oder wurde schon benutzt.",
+      "askAdmin": "Bitte den Admin um einen neuen Link.",
+      "loginLink": "Zum Login",
+      "welcome": "Willkommen, {{username}}! Lege jetzt dein Passwort fest.",
+      "password": "Passwort",
+      "confirmPassword": "Passwort wiederholen",
+      "minLength": "Mindestens {{min}} Zeichen.",
+      "mismatch": "Die beiden Passwörter stimmen nicht überein.",
+      "submit": "Passwort festlegen und loslegen",
+      "failed": "Passwort konnte nicht gesetzt werden."
     }
   },
   "admin": {
@@ -80,7 +95,17 @@
       "yes": "Ja",
       "no": "Nein",
       "loadError": "Benutzer konnten nicht geladen werden.",
-      "changeRoleError": "Rolle konnte nicht geändert werden."
+      "changeRoleError": "Rolle konnte nicht geändert werden.",
+      "colAccess": "Zugang",
+      "invite": "Einladungslink",
+      "inviteTitle": "Erzeugt einen einmaligen Link, über den der Spieler sein Passwort (neu) festlegt. Ein noch offener alter Link wird ungültig.",
+      "inviteFor": "Einladungslink für {{username}}",
+      "inviteLinkLabel": "Einladungslink",
+      "copy": "Kopieren",
+      "copied": "Kopiert ✓",
+      "inviteHint": "Nur einmal benutzbar, gültig bis {{expiresAt}}. Über einen privaten Kanal verschicken – der Link wird hier nur jetzt angezeigt.",
+      "dismiss": "Schließen",
+      "inviteError": "Einladungslink konnte nicht erzeugt werden."
     },
     "planets": {
       "title": "Planeten",

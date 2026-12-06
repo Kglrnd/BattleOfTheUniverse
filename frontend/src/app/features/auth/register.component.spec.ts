@@ -52,7 +52,7 @@ describe('RegisterComponent', () => {
   }
 
   function fillValidForm(fixture: Awaited<ReturnType<typeof setup>>['fixture']) {
-    fixture.componentInstance['form'].setValue({ username: 'player1', email: 'player@example.com', password: 'secret1' });
+    fixture.componentInstance['form'].setValue({ username: 'player1', email: 'player@example.com', password: 'secret-password-1' });
   }
 
   it('does not submit when the form is invalid', async () => {
@@ -70,9 +70,9 @@ describe('RegisterComponent', () => {
     fixture.componentInstance.submit();
 
     expect(register).toHaveBeenCalledWith(
-      expect.objectContaining({ username: 'player1', email: 'player@example.com', password: 'secret1', preferredLanguage: 'en' })
+      expect.objectContaining({ username: 'player1', email: 'player@example.com', password: 'secret-password-1', preferredLanguage: 'en' })
     );
-    expect(login).toHaveBeenCalledWith('player1', 'secret1');
+    expect(login).toHaveBeenCalledWith('player1', 'secret-password-1');
     expect(navigate).toHaveBeenCalledWith(['/universe', 7]);
   });
 

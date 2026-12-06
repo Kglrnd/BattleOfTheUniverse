@@ -67,13 +67,13 @@ class SecurityIntegrationTest {
     @Test
     void registerThenLoginWithValidCredentialsSucceedsAndEstablishesASession() throws Exception {
         String username = "alice" + UUID.randomUUID().toString().substring(0, 8);
-        registerUser(username, "alice123");
+        registerUser(username, "alice-password1");
 
         MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
                         .with(SecurityMockMvcRequestPostProcessors.csrf())
                         .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                         .param("username", username)
-                        .param("password", "alice123"))
+                        .param("password", "alice-password1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username").value(username))
                 .andReturn();
@@ -99,6 +99,29 @@ class SecurityIntegrationTest {
     }
 
     @Test
+    void repeatedFailedLoginsLockTheUsernameEvenForTheCorrectPassword() throws Exception {
+        String username = "carol" + UUID.randomUUID().toString().substring(0, 8);
+        registerUser(username, "carol-password1");
+
+        for (int attempt = 0; attempt < 5; attempt++) {
+            mockMvc.perform(post("/api/auth/login")
+                            .with(SecurityMockMvcRequestPostProcessors.csrf())
+                            .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                            .param("username", username)
+                            .param("password", "wrong-password"))
+                    .andExpect(status().isUnauthorized());
+        }
+
+        mockMvc.perform(post("/api/auth/login")
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .param("username", username)
+                        .param("password", "carol-password1"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.message").value("Too many failed login attempts, try again later"));
+    }
+
+    @Test
     void validationErrorsAreMappedToAnApiErrorWithFieldErrors() throws Exception {
         Map<String, String> blankUsername = Map.of(
                 "username", "",
@@ -119,8 +142,8 @@ class SecurityIntegrationTest {
     @Test
     void accessDeniedIsMappedToA403ApiErrorForAnAuthenticatedNonAdmin() throws Exception {
         String username = "bob" + UUID.randomUUID().toString().substring(0, 8);
-        registerUser(username, "bob12345");
-        MvcResult loginResult = login(username, "bob12345");
+        registerUser(username, "bob-password1");
+        MvcResult loginResult = login(username, "bob-password1");
 
         mockMvc.perform(get("/api/admin/users").session((org.springframework.mock.web.MockHttpSession)
                         loginResult.getRequest().getSession(false)))
@@ -132,8 +155,8 @@ class SecurityIntegrationTest {
     @Test
     void unknownRouteThrowsAResponseStatusExceptionMappedToAMatchingApiError() throws Exception {
         String username = "carol" + UUID.randomUUID().toString().substring(0, 8);
-        registerUser(username, "carol1234");
-        MvcResult loginResult = login(username, "carol1234");
+        registerUser(username, "carol-password2");
+        MvcResult loginResult = login(username, "carol-password2");
 
         // Planet 9,999,999 doesn't exist - PlanetService.getOwned() throws a 404 ResponseStatusException.
         mockMvc.perform(get("/api/planets/9999999").session((org.springframework.mock.web.MockHttpSession)

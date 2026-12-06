@@ -298,6 +298,16 @@ export interface SupportRequest {
   context: string | null;
 }
 
+export interface InviteView {
+  username: string;
+}
+
+/** A freshly issued one-time invite: the raw token is only ever returned here. */
+export interface InviteLinkView {
+  token: string;
+  expiresAt: string;
+}
+
 export interface UniverseBoundsView {
   galaxies: number;
   systemsPerGalaxy: number;

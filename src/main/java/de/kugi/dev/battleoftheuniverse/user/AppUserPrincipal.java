@@ -1,6 +1,5 @@
 package de.kugi.dev.battleoftheuniverse.user;
 
-import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -10,13 +9,24 @@ import java.io.Serial;
 import java.util.List;
 
 /** Adapts a {@link User} to Spring Security while still exposing the entity's id/role. */
-@RequiredArgsConstructor
 public class AppUserPrincipal implements UserDetails {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
     private final User user;
+
+    /** Set by {@link UserDetailsServiceImpl} from {@link LoginAttemptService}; only consulted while authenticating. */
+    private final boolean locked;
+
+    public AppUserPrincipal(User user) {
+        this(user, false);
+    }
+
+    AppUserPrincipal(User user, boolean locked) {
+        this.user = user;
+        this.locked = locked;
+    }
 
     public @Nullable Long getId() {
         return user.getId();
@@ -47,6 +57,11 @@ public class AppUserPrincipal implements UserDetails {
     @Override
     public String getUsername() {
         return user.getUsername();
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return !locked;
     }
 
     @Override

@@ -1,6 +1,7 @@
 package de.kugi.dev.battleoftheuniverse.config;
 
 import de.kugi.dev.battleoftheuniverse.user.AppUserPrincipal;
+import de.kugi.dev.battleoftheuniverse.user.LoginAttemptService;
 import de.kugi.dev.battleoftheuniverse.user.UserMapper;
 import de.kugi.dev.battleoftheuniverse.user.UserView;
 import jakarta.servlet.http.HttpServletRequest;
@@ -11,6 +12,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
@@ -33,6 +35,7 @@ import java.util.Objects;
 public class SecurityConfig {
 
     private final UserMapper userMapper;
+    private final LoginAttemptService loginAttemptService;
     private final JsonMapper jsonMapper = JsonMapper.builder().build();
 
     /**
@@ -69,6 +72,8 @@ public class SecurityConfig {
                         auth.requestMatchers("/h2-console/**").permitAll();
                     }
                     auth.requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/registration-status").permitAll()
+                            // One-time invite links: opened before the account has a usable password.
+                            .requestMatchers("/api/auth/invite/*").permitAll()
                             .requestMatchers("/api/version").permitAll()
                             .requestMatchers("/actuator/health").permitAll()
                             .anyRequest().authenticated();
@@ -88,12 +93,23 @@ public class SecurityConfig {
                                  org.springframework.security.core.Authentication authentication) throws IOException {
         AppUserPrincipal principal = (AppUserPrincipal) Objects.requireNonNull(authentication.getPrincipal(),
                 "Authenticated principal must not be null");
+        loginAttemptService.recordSuccess(principal.getUsername());
         UserView view = userMapper.toView(principal);
         writeJson(response, HttpStatus.OK, view);
     }
 
     private void onLoginFailure(HttpServletRequest request, HttpServletResponse response,
                                  org.springframework.security.core.AuthenticationException exception) throws IOException {
+        if (exception instanceof LockedException) {
+            // Already locked: don't count this attempt (that would only prolong the lock) and say why.
+            writeJson(response, HttpStatus.TOO_MANY_REQUESTS,
+                    new ApiError(HttpStatus.TOO_MANY_REQUESTS.value(), "Too many failed login attempts, try again later"));
+            return;
+        }
+        String username = request.getParameter("username");
+        if (username != null && !username.isBlank()) {
+            loginAttemptService.recordFailure(username);
+        }
         writeJson(response, HttpStatus.UNAUTHORIZED, new ApiError(HttpStatus.UNAUTHORIZED.value(), "Invalid username or password"));
     }
 

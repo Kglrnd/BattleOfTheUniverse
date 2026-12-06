@@ -4,7 +4,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { Observable, catchError, of, tap } from 'rxjs';
 
 import { AppLang, isAppLang, persistLang } from './language';
-import { AppSettingsView, UserView } from './models';
+import { AppSettingsView, InviteView, UserView } from './models';
 
 export interface RegisterRequest {
   username: string;
@@ -60,6 +60,16 @@ export class AuthService {
         return of(null);
       })
     );
+  }
+
+  /** Whose account a one-time invite link is for; errors with 404 if it's invalid, expired or used. */
+  getInvite(token: string): Observable<InviteView> {
+    return this.http.get<InviteView>(`/api/auth/invite/${encodeURIComponent(token)}`);
+  }
+
+  /** Sets the password through a one-time invite link (consumes it); log in afterwards as usual. */
+  redeemInvite(token: string, password: string): Observable<void> {
+    return this.http.post<void>(`/api/auth/invite/${encodeURIComponent(token)}`, { password });
   }
 
   /** Changes the logged-in user's password; the backend rejects a wrong current password with 400. */

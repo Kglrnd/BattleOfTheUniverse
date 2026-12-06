@@ -13,6 +13,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/register.component').then((m) => m.RegisterComponent)
   },
   {
+    // One-time invite links: deliberately unguarded, the visitor has no usable password yet.
+    path: 'invite/:token',
+    loadComponent: () => import('./features/auth/invite.component').then((m) => m.InviteComponent)
+  },
+  {
     path: 'universe',
     canActivate: [authGuard],
     loadComponent: () => import('./features/universe/planet-list.component').then((m) => m.PlanetListComponent)

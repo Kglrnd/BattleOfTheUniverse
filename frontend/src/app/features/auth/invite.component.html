@@ -1,0 +1,38 @@
+<div class="auth-card" *transloco="let t; prefix: 'auth.invite'">
+  <h1>{{ t('title') }}</h1>
+
+  @if (loading()) {
+    <p>{{ t('checking') }}</p>
+  } @else if (invalid()) {
+    <p class="error" role="alert">{{ t('invalid') }}</p>
+    <p class="switch">{{ t('askAdmin') }} <a routerLink="/login">{{ t('loginLink') }}</a></p>
+  } @else if (username(); as name) {
+    <p>{{ t('welcome', { username: name }) }}</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <!-- Lets password managers store the new password under the right username. -->
+      <input type="text" class="visually-hidden" autocomplete="username" [value]="name" readonly tabindex="-1" aria-hidden="true" />
+
+      <div class="field">
+        <label for="invite-password">{{ t('password') }}</label>
+        <input class="input" id="invite-password" type="password" formControlName="password" autocomplete="new-password" />
+        <small class="hint">{{ t('minLength', { min: minLength }) }}</small>
+      </div>
+      <div class="field">
+        <label for="invite-confirm-password">{{ t('confirmPassword') }}</label>
+        <input class="input" id="invite-confirm-password" type="password" formControlName="confirmPassword" autocomplete="new-password" />
+      </div>
+
+      @if (form.hasError('passwordMismatch')) {
+        <p class="error">{{ t('mismatch') }}</p>
+      }
+      @if (errorMessage()) {
+        <p class="error" role="alert">{{ errorMessage() }}</p>
+      }
+
+      <button class="btn btn-primary" type="submit" [disabled]="form.invalid || submitting()">
+        {{ t('submit') }}
+      </button>
+    </form>
+  }
+</div>

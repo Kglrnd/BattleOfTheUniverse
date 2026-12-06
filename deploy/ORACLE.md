@@ -121,10 +121,10 @@ aktualisieren.
 ```sh
 ubuntu$ git clone https://github.com/Kglrnd/BattleOfTheUniverse.git
 ubuntu$ cd BattleOfTheUniverse
-ubuntu$ git checkout v0.1.0-beta.2
+ubuntu$ git checkout v0.1.0-beta.3
 ubuntu$ cp .env.example .env
 ubuntu$ chmod 600 .env
-ubuntu$ openssl rand -base64 24     # 3x ausführen: DB-Passwort + 2 Spieler-Passwörter
+ubuntu$ openssl rand -base64 24     # Datenbank-Passwort erzeugen
 ubuntu$ nano .env
 ```
 
@@ -132,18 +132,17 @@ In der `.env` anpassen:
 
 | Variable | Wert |
 |---|---|
-| `DB_PASSWORD` | erstes generiertes Passwort |
+| `DB_PASSWORD` | das generierte Passwort |
+| `GAME_PUBLIC_URL` | `https://botu-beta.duckdns.org` |
 | `CORS_ALLOWED_ORIGINS` | `https://botu-beta.duckdns.org` |
 | `GAME_SPEED`, `GAME_UNIVERSE_GALAXIES`, `GAME_BOOTSTRAP_REGISTRATION_CLOSED` | so lassen (1000 / 2 / true) |
-| `GAME_BOOTSTRAP_ACCOUNTS_0_EMAIL` / `_PASSWORD` | E-Mail und Passwort für **Bloody** (Admin) |
-| `GAME_BOOTSTRAP_ACCOUNTS_1_EMAIL` / `_PASSWORD` | E-Mail und Passwort für **deadlysilence** |
+| `GAME_BOOTSTRAP_ACCOUNTS_0_EMAIL` | E-Mail für **Bloody** (Admin) |
+| `GAME_BOOTSTRAP_ACCOUNTS_1_EMAIL` | E-Mail für **deadlysilence** |
 
 Die E-Mail-Adressen werden nirgends angeschrieben, sie müssen nur gültig aussehen und
-unterschiedlich sein. Passwörter brauchen mindestens 12 Zeichen, sonst startet das Backend nicht.
-
-> Die Konten werden **nur beim ersten Start** angelegt. Spätere Änderungen an E-Mail oder Passwort
-> in der `.env` haben keine Wirkung mehr auf bestehende Konten. Ihr Passwort ändern die Spieler
-> selbst im Spiel unter **Konto** (Klick auf den Benutzernamen oben rechts).
+unterschiedlich sein. Passwörter stehen **nicht** in der `.env`: Jedes Konto bekommt beim ersten
+Start einen **Einladungslink** (einmal benutzbar, 24 Stunden gültig), über den sein Besitzer das
+Passwort selbst festlegt (mindestens 10 Zeichen).
 
 ## 8. Starten
 
@@ -159,10 +158,16 @@ Erwartet:
 ... AccountBootstrap : Self-registration closed (game.bootstrap.registration-closed)
 ... AccountBootstrap : Created bootstrap account 'Bloody' (ADMIN)
 ... AccountBootstrap : Created bootstrap account 'deadlysilence' (PLAYER)
+... AccountBootstrap : Invite link for 'Bloody' (valid until …): https://botu-beta.duckdns.org/invite/…
 ```
 
+Die Einladungslinks holst du so aus dem Log: `docker compose logs backend | grep "Invite link"`.
+Bloodys Link öffnest du selbst (nach Schritt 9). Ist er abgelaufen, setze in der `.env`
+`GAME_BOOTSTRAP_INVITE_ON_STARTUP=Bloody`, starte mit `docker compose up -d` neu, nimm den neuen
+Link aus dem Log und entferne die Zeile wieder.
+
 Lokaler Test auf der VM: `curl -s http://127.0.0.1:8081/api/version` liefert
-`{"version":"0.1.0-beta.2",…}`.
+`{"version":"0.1.0-beta.3",…}`.
 
 Die Container starten nach einem Neustart der VM von selbst wieder (`restart: unless-stopped`).
 
@@ -189,7 +194,7 @@ ubuntu$ sudo journalctl -u caddy --since "2 min ago" | grep -i -E "certificate o
 Der `basic_auth`-Block in der Vorlage kann auskommentiert bleiben, weil die Registrierung
 geschlossen ist und nur die zwei Konten existieren.
 
-Jetzt im Browser `https://botu-beta.duckdns.org` öffnen und als **Bloody** einloggen. 🎉
+Jetzt Bloodys Einladungslink aus Schritt 8 im Browser öffnen, Passwort festlegen – fertig. 🎉
 
 ## 10. Tägliches Backup
 
@@ -220,9 +225,9 @@ Wie man ein Backup zurückspielt, steht oben in `deploy/backup.sh`.
 Schick deadlysilence:
 
 - die Adresse `https://botu-beta.duckdns.org`
-- Benutzername `deadlysilence` und das Passwort aus der `.env` (über einen sicheren Weg, nicht
-  zusammen mit der Adresse in einem öffentlichen Chat), mit der Bitte, es nach dem ersten Login
-  unter **Konto** zu ändern
+- seinen **Einladungslink** (über einen privaten Kanal). Den aus dem Log oder, falls der abgelaufen
+  ist, einen neuen: als Bloody unter *Admin → Benutzer → Einladungslink*. Darüber setzt
+  deadlysilence sein Passwort selbst, danach gilt der Link nicht mehr.
 - den Hinweis auf die **gelbe Sprechblase unten rechts**: darüber gehen Fehler und Ideen direkt an
   Bloody, die Antwort kommt als Nachricht im Spiel
 
@@ -249,7 +254,8 @@ Datenbankänderungen spielt Liquibase beim Start automatisch ein. Spielstände b
 | Seite lädt nicht, Timeout | Ports nicht offen. **Beide** Stellen aus Schritt 4 prüfen. Test vom PC: `curl -I http://botu-beta.duckdns.org` sollte eine Antwort von Caddy liefern. |
 | Caddy bekommt kein Zertifikat | DNS zeigt nicht auf die VM (`nslookup`), oder Port 80 ist zu (Let's Encrypt prüft über Port 80). |
 | `502 Bad Gateway` | Die Container laufen nicht oder starten noch. `docker compose ps` und `docker compose logs backend --tail 100` ansehen. |
-| Backend startet nicht, Log zeigt `Bootstrap account … password must be at least 12 characters` | Passwort in der `.env` verlängern, dann `docker compose up -d`. |
+| Einladungslink „ungültig oder abgelaufen“ | Links gelten 24 h und nur einmal. Neuen erzeugen: Admin → Benutzer → Einladungslink (für Bloody selbst: `GAME_BOOTSTRAP_INVITE_ON_STARTUP`, siehe Schritt 8). |
+| Login: „Zu viele fehlgeschlagene Versuche“ | Nach 5 Fehlversuchen ist der Name 15 Minuten gesperrt. Abwarten oder `docker compose restart backend`. |
 | VM ist plötzlich gestoppt/weg | Oracle hat eine unausgelastete Always-Free-VM zurückgefordert. Abhilfe: Konto auf Pay As You Go umstellen (Schritt 1). Mit Backup auf dem PC lässt sich alles schnell neu aufsetzen. |
 | Speicher voll | `docker system df`, dann `docker image prune -a -f`. Backups in `~/backups` werden nach 14 Tagen automatisch gelöscht. |
 
