@@ -5,13 +5,14 @@ dependencies, and the result of the most recent full audit.
 
 ## Process
 
-1. **Continuous scanning.** [`.github/dependabot.yml`](.github/dependabot.yml) watches
-   the Maven (`/`) and npm (`/frontend`) manifests weekly and opens a PR per outdated
-   or vulnerable dependency. This is the first line of defense — most CVEs should be
-   closed by simply merging the resulting PR after CI passes.
+1. **Manual dependency updates.** Versions are bumped by hand, in batches (backend via
+   `pom.xml`, frontend via `npm install` + a regenerated `package-lock.json`), and verified
+   with the full test suites before committing. Dependabot PRs are deliberately disabled:
+   [`.github/dependabot.yml`](.github/dependabot.yml) ignores every dependency in every
+   ecosystem, so vulnerability detection relies on the manual audit below.
 2. **Manual audit (this document).** For a point-in-time deep check (e.g. before a
-   release, or when Dependabot can't auto-resolve something because a fix requires a
-   `dependencyManagement` override rather than a plain version bump — see below):
+   release, or when a fix requires a `dependencyManagement` override rather than a
+   plain version bump — see below):
    - Backend: resolve the full, flat dependency list with
      `./mvnw dependency:list -DincludeScope=runtime -Dsort=true` (this is more
      reliable than `dependency:tree`, which collapses repeated transitive nodes).
@@ -111,7 +112,7 @@ resolved version is outside every range that applies to us:
   never bundled into `ng build` output), and `npm audit fix` has no non-breaking
   resolution available (confirmed via `--dry-run`) since Stryker itself hasn't
   bumped its pin on `typed-rest-client`. Zero production exposure; revisit next time
-  Dependabot/`npm outdated` shows a new `@stryker-mutator/core` release.
+  `npm outdated` shows a new `@stryker-mutator/core` release.
   `npm audit` on the 46 production dependencies alone reports **0** vulnerabilities.
 
 ## Update: 2026-10-22

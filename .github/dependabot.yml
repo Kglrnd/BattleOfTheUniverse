@@ -1,30 +1,29 @@
 version: 2
+
+# Dependency versions are managed manually (see SECURITY.md), so Dependabot version-update
+# PRs are switched off: every dependency is ignored in every ecosystem. The ecosystems stay
+# configured so updates can be re-enabled for one of them by removing its `ignore` block.
 updates:
-  # Backend (Maven) - GAVs under src/main, root pom.xml
+  # Backend (Maven) - root pom.xml and Maven wrapper
   - package-ecosystem: "maven"
     directory: "/"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 10
-    labels:
-      - "dependencies"
-      - "backend"
+    ignore:
+      - dependency-name: "*"
 
   # Frontend (npm) - Angular app under frontend/
   - package-ecosystem: "npm"
     directory: "/frontend"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 10
-    labels:
-      - "dependencies"
-      - "frontend"
+    ignore:
+      - dependency-name: "*"
 
   # GitHub Actions workflows, if/when any are added
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
-    labels:
-      - "dependencies"
-      - "ci"
+    ignore:
+      - dependency-name: "*"
