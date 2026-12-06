@@ -27,11 +27,18 @@ services:
       DB_USERNAME: battleoftheuniverse
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8081}
+      # Optional initial admin account (see .env.example / user.AdminAccountBootstrap).
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     depends_on:
       postgres:
         condition: service_healthy
+    # Bound to loopback only: browsers reach the API through the frontend's nginx (/api), so the
+    # backend never needs to be reachable from outside the host. Docker-published ports bypass
+    # host firewalls like ufw, so binding to 0.0.0.0 here would expose plain-HTTP 8080 publicly.
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     volumes:
       - backend-config:/app/config
     restart: unless-stopped
@@ -42,8 +49,10 @@ services:
       dockerfile: Dockerfile
     depends_on:
       - backend
+    # Loopback only as well: on a server, a TLS-terminating reverse proxy on the host (see
+    # deploy/Caddyfile.example) forwards to this port; locally, http://localhost:8081 still works.
     ports:
-      - "8081:80"
+      - "127.0.0.1:8081:80"
     restart: unless-stopped
 
 volumes:

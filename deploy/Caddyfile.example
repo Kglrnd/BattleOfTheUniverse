@@ -1,0 +1,22 @@
+# Example Caddy config for a beta/production host running `docker compose up -d`.
+# Caddy runs on the host (not in Compose), obtains and renews a Let's Encrypt
+# certificate automatically, terminates TLS and forwards to the frontend's nginx,
+# which in turn proxies /api to the backend.
+#
+# Usage: install Caddy, copy this file to /etc/caddy/Caddyfile, replace the domain
+# (its DNS A/AAAA record must point at this host, ports 80+443 open), then
+# `sudo systemctl reload caddy`. Set CORS_ALLOWED_ORIGINS in .env to https://<domain>.
+
+beta.example.org {
+	encode zstd gzip
+
+	# Optional: restrict the closed beta to invited testers with one shared login.
+	# Generate the hash with `caddy hash-password`, then uncomment.
+	# basic_auth {
+	# 	tester <bcrypt-hash>
+	# }
+
+	# Caddy sets X-Forwarded-Proto/-For/-Host itself; nginx passes them on and the
+	# backend (server.forward-headers-strategy=framework) marks cookies Secure.
+	reverse_proxy 127.0.0.1:8081
+}

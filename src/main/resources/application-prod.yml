@@ -16,3 +16,9 @@ server:
 game:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS}
+  # Initial admin account, created on startup only if no account with this username exists yet
+  # (see user.AdminAccountBootstrap). Leave ADMIN_USERNAME unset to skip.
+  admin:
+    username: ${ADMIN_USERNAME:}
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
