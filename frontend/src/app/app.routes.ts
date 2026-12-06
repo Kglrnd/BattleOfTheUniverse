@@ -73,6 +73,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/messages/messages.component').then((m) => m.MessagesComponent)
   },
   {
+    path: 'account',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/account/account.component').then((m) => m.AccountComponent)
+  },
+  {
     path: 'highscore',
     canActivate: [authGuard],
     loadComponent: () => import('./features/highscore/highscore.component').then((m) => m.HighscoreComponent)

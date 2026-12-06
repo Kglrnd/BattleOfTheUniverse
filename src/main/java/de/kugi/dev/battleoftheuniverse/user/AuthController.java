@@ -1,6 +1,7 @@
 package de.kugi.dev.battleoftheuniverse.user;
 
 import de.kugi.dev.battleoftheuniverse.user.dto.AppSettingsView;
+import de.kugi.dev.battleoftheuniverse.user.dto.ChangePasswordRequest;
 import de.kugi.dev.battleoftheuniverse.user.dto.RegisterRequest;
 import de.kugi.dev.battleoftheuniverse.user.dto.UpdateLanguageRequest;
 import jakarta.validation.Valid;
@@ -45,6 +46,12 @@ public class AuthController {
     @GetMapping("/me")
     public UserView me(@AuthenticationPrincipal AppUserPrincipal principal) {
         return userMapper.toView(principal);
+    }
+
+    @PatchMapping("/me/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changePassword(@AuthenticationPrincipal AppUserPrincipal principal, @Valid @RequestBody ChangePasswordRequest request) {
+        userService.changePassword(principal.getId(), request.currentPassword(), request.newPassword());
     }
 
     @PatchMapping("/me/language")

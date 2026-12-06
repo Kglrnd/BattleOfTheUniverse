@@ -13,7 +13,8 @@
     "adminView": "Admin-Ansicht",
     "logout": "Abmelden",
     "login": "Anmelden",
-    "register": "Registrieren"
+    "register": "Registrieren",
+    "account": "Konto & Passwort"
   },
   "nav": {
     "mainMenu": "Hauptmenü",
@@ -39,7 +40,8 @@
     "features": "Features",
     "jumpToPlanet": "Zu Planet springen",
     "jumpToPlanetPlaceholder": "Zu Planet springen…",
-    "supportRequests": "Ungelesene Support-Anfragen"
+    "supportRequests": "Ungelesene Support-Anfragen",
+    "account": "Konto"
   },
   "auth": {
     "login": {
@@ -598,5 +600,20 @@
     "sent": "Danke! Deine Anfrage ist angekommen. Die Antwort findest du unter Nachrichten.",
     "another": "Weitere Anfrage",
     "couldNotSend": "Anfrage konnte nicht gesendet werden."
+  },
+  "account": {
+    "title": "Konto",
+    "username": "Benutzername",
+    "email": "E-Mail",
+    "changePassword": "Passwort ändern",
+    "currentPassword": "Aktuelles Passwort",
+    "newPassword": "Neues Passwort",
+    "confirmPassword": "Neues Passwort wiederholen",
+    "minLength": "Mindestens {{min}} Zeichen.",
+    "mismatch": "Die beiden neuen Passwörter stimmen nicht überein.",
+    "submit": "Passwort ändern",
+    "changed": "Passwort geändert. Beim nächsten Login gilt das neue Passwort.",
+    "wrongCurrentPassword": "Das aktuelle Passwort ist falsch.",
+    "couldNotChange": "Passwort konnte nicht geändert werden."
   }
 }

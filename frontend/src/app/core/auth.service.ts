@@ -62,6 +62,11 @@ export class AuthService {
     );
   }
 
+  /** Changes the logged-in user's password; the backend rejects a wrong current password with 400. */
+  changePassword(currentPassword: string, newPassword: string): Observable<void> {
+    return this.http.patch<void>('/api/auth/me/password', { currentPassword, newPassword });
+  }
+
   /** Persists the chosen language on the account so it follows the user across devices/logins. */
   updateLanguage(lang: AppLang): Observable<UserView> {
     return this.http.patch<UserView>('/api/auth/me/language', { language: lang }).pipe(tap((user) => this.currentUserState.set(user)));

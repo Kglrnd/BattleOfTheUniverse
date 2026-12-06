@@ -63,6 +63,22 @@ public class UserService {
         return userMapper.toView(user);
     }
 
+    /**
+     * Lets a logged-in user change their own password. Requires the current password, so a
+     * hijacked/unattended session alone can't lock the owner out of their account.
+     */
+    @Transactional
+    public void changePassword(Long userId, String currentPassword, String newPassword) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            // 400 rather than 401: the session itself is fine, and a 401 would make the frontend log the user out.
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Current password is incorrect");
+        }
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+    }
+
     @Transactional
     public UserView updatePreferredLanguage(Long userId, String language) {
         User user = userRepository.findById(userId)

@@ -15,7 +15,7 @@
   </div>
   <nav>
     @if (auth.isAuthenticated()) {
-      <span class="username">{{ auth.currentUser()?.username }}</span>
+      <a class="username" routerLink="/account" [attr.title]="t('account')">{{ auth.currentUser()?.username }}</a>
       @if (auth.canAccessAdmin()) {
         @if (isAdminArea()) {
           <a class="btn" routerLink="/universe">{{ t('playerView') }}</a>

@@ -121,7 +121,7 @@ aktualisieren.
 ```sh
 ubuntu$ git clone https://github.com/Kglrnd/BattleOfTheUniverse.git
 ubuntu$ cd BattleOfTheUniverse
-ubuntu$ git checkout v0.1.0-beta.1
+ubuntu$ git checkout v0.1.0-beta.2
 ubuntu$ cp .env.example .env
 ubuntu$ chmod 600 .env
 ubuntu$ openssl rand -base64 24     # 3x ausführen: DB-Passwort + 2 Spieler-Passwörter
@@ -142,7 +142,8 @@ Die E-Mail-Adressen werden nirgends angeschrieben, sie müssen nur gültig ausse
 unterschiedlich sein. Passwörter brauchen mindestens 12 Zeichen, sonst startet das Backend nicht.
 
 > Die Konten werden **nur beim ersten Start** angelegt. Spätere Änderungen an E-Mail oder Passwort
-> in der `.env` haben keine Wirkung mehr auf bestehende Konten.
+> in der `.env` haben keine Wirkung mehr auf bestehende Konten. Ihr Passwort ändern die Spieler
+> selbst im Spiel unter **Konto** (Klick auf den Benutzernamen oben rechts).
 
 ## 8. Starten
 
@@ -161,7 +162,7 @@ Erwartet:
 ```
 
 Lokaler Test auf der VM: `curl -s http://127.0.0.1:8081/api/version` liefert
-`{"version":"0.1.0-beta.1",…}`.
+`{"version":"0.1.0-beta.2",…}`.
 
 Die Container starten nach einem Neustart der VM von selbst wieder (`restart: unless-stopped`).
 
@@ -220,19 +221,20 @@ Schick deadlysilence:
 
 - die Adresse `https://botu-beta.duckdns.org`
 - Benutzername `deadlysilence` und das Passwort aus der `.env` (über einen sicheren Weg, nicht
-  zusammen mit der Adresse in einem öffentlichen Chat)
+  zusammen mit der Adresse in einem öffentlichen Chat), mit der Bitte, es nach dem ersten Login
+  unter **Konto** zu ändern
 - den Hinweis auf die **gelbe Sprechblase unten rechts**: darüber gehen Fehler und Ideen direkt an
   Bloody, die Antwort kommt als Nachricht im Spiel
 
 ## 12. Neue Version einspielen
 
-Für jede neue Beta (z. B. `v0.1.0-beta.2`):
+Für jede neue Beta (z. B. `v0.1.0-beta.3`):
 
 ```sh
 ubuntu$ cd ~/BattleOfTheUniverse
 ubuntu$ ./deploy/backup.sh                      # vorher sichern
 ubuntu$ git fetch --tags
-ubuntu$ git checkout v0.1.0-beta.2
+ubuntu$ git checkout v0.1.0-beta.3
 ubuntu$ diff .env.example .env                  # neue Einstellungen in .env.example?
 ubuntu$ docker compose up -d --build
 ubuntu$ docker image prune -f                   # alte Images aufräumen

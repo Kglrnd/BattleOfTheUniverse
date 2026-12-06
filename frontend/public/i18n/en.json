@@ -13,7 +13,8 @@
     "adminView": "Admin view",
     "logout": "Log out",
     "login": "Log in",
-    "register": "Register"
+    "register": "Register",
+    "account": "Account & password"
   },
   "nav": {
     "mainMenu": "Main menu",
@@ -39,7 +40,8 @@
     "features": "Features",
     "jumpToPlanet": "Jump to planet",
     "jumpToPlanetPlaceholder": "Jump to planet…",
-    "supportRequests": "Unread support requests"
+    "supportRequests": "Unread support requests",
+    "account": "Account"
   },
   "auth": {
     "login": {
@@ -598,5 +600,20 @@
     "sent": "Thanks! Your request has arrived. You will find the answer under Messages.",
     "another": "New request",
     "couldNotSend": "Could not send your request."
+  },
+  "account": {
+    "title": "Account",
+    "username": "Username",
+    "email": "Email",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Repeat new password",
+    "minLength": "At least {{min}} characters.",
+    "mismatch": "The two new passwords do not match.",
+    "submit": "Change password",
+    "changed": "Password changed. Use the new password next time you log in.",
+    "wrongCurrentPassword": "The current password is incorrect.",
+    "couldNotChange": "Could not change the password."
   }
 }

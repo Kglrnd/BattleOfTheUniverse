@@ -1,0 +1,54 @@
+<ng-container *transloco="let t; prefix: 'account'">
+  <h1>{{ t('title') }}</h1>
+
+  <div class="card account-card">
+    <div class="card-content">
+      <dl class="account-facts">
+        <dt>{{ t('username') }}</dt>
+        <dd>{{ auth.currentUser()?.username }}</dd>
+        <dt>{{ t('email') }}</dt>
+        <dd>{{ auth.currentUser()?.email ?? '–' }}</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="card account-card">
+    <div class="card-header">
+      <div class="card-title">{{ t('changePassword') }}</div>
+    </div>
+    <div class="card-content">
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <!-- Lets password managers associate the new password with the right account. -->
+        <input type="text" class="visually-hidden" autocomplete="username" [value]="auth.currentUser()?.username ?? ''" readonly tabindex="-1" aria-hidden="true" />
+
+        <div class="field">
+          <label for="account-current-password">{{ t('currentPassword') }}</label>
+          <input class="input" id="account-current-password" type="password" formControlName="currentPassword" autocomplete="current-password" />
+        </div>
+        <div class="field">
+          <label for="account-new-password">{{ t('newPassword') }}</label>
+          <input class="input" id="account-new-password" type="password" formControlName="newPassword" autocomplete="new-password" />
+          <small class="hint">{{ t('minLength', { min: minLength }) }}</small>
+        </div>
+        <div class="field">
+          <label for="account-confirm-password">{{ t('confirmPassword') }}</label>
+          <input class="input" id="account-confirm-password" type="password" formControlName="confirmPassword" autocomplete="new-password" />
+        </div>
+
+        @if (form.hasError('passwordMismatch')) {
+          <p class="error">{{ t('mismatch') }}</p>
+        }
+        @if (errorMessage()) {
+          <p class="error" role="alert">{{ errorMessage() }}</p>
+        }
+        @if (success()) {
+          <p class="success" role="status">{{ t('changed') }}</p>
+        }
+
+        <button class="btn btn-primary" type="submit" [disabled]="form.invalid || submitting()">
+          {{ t('submit') }}
+        </button>
+      </form>
+    </div>
+  </div>
+</ng-container>

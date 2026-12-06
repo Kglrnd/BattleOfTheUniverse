@@ -65,6 +65,48 @@ class UserIntegrationTest {
     }
 
     @Test
+    void changePasswordRequiresTheCurrentPasswordAndThenAcceptsOnlyTheNewOne() throws Exception {
+        String username = register();
+        MockHttpSession session = login(username, "password123");
+
+        mockMvc.perform(patch("/api/auth/me/password")
+                        .session(session)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(Map.of("currentPassword", "wrong-password", "newPassword", "new-secret-456"))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Current password is incorrect"));
+
+        mockMvc.perform(patch("/api/auth/me/password")
+                        .session(session)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(Map.of("currentPassword", "password123", "newPassword", "new-secret-456"))))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(post("/api/auth/login")
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .param("username", username)
+                        .param("password", "password123"))
+                .andExpect(status().isUnauthorized());
+        login(username, "new-secret-456");
+    }
+
+    @Test
+    void changePasswordRejectsATooShortNewPassword() throws Exception {
+        String username = register();
+        MockHttpSession session = login(username, "password123");
+
+        mockMvc.perform(patch("/api/auth/me/password")
+                        .session(session)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(Map.of("currentPassword", "password123", "newPassword", "abc"))))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void nonAdminsCannotListUsers() throws Exception {
         String username = register();
         MockHttpSession session = login(username, "password123");
