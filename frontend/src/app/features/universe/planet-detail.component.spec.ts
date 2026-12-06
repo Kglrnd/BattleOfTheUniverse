@@ -58,7 +58,6 @@ describe('PlanetDetailComponent', () => {
   let paramMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   let getPlanet: ReturnType<typeof vi.fn>;
   let renamePlanet: ReturnType<typeof vi.fn>;
-  let reloadPlanets: ReturnType<typeof vi.fn>;
 
   async function setup(
     id = 1,
@@ -69,7 +68,6 @@ describe('PlanetDetailComponent', () => {
     paramMap$ = new BehaviorSubject(convertToParamMap({ id: String(id) }));
     getPlanet = vi.fn((planetId: number) => of(planetView(planetId)));
     renamePlanet = renamePlanetOverride ?? vi.fn(() => of(planetView(id)));
-    reloadPlanets = vi.fn();
 
     const apiStub = {
       getPlanet,

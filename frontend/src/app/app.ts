@@ -23,6 +23,7 @@ import { ResourceBarComponent } from './features/universe/resource-bar.component
     AppFooterComponent,
     TranslocoDirective
   ],
+  host: { '(document:keydown.escape)': 'mobileNav.close()' },
   templateUrl: './app.html',
   styleUrl: './app.css'
 })

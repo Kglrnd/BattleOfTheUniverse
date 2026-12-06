@@ -9,7 +9,7 @@
   <div class="gicon" [style.--s.px]="size()" [style.--glow]="glow()">
     @switch (kind()) {
       @case ('building') {
-        @switch (itemKey()) {
+        @switch (key()) {
           @case ('main_building') {
             <div class="glyph glyph-hq"></div>
           }
@@ -51,7 +51,7 @@
         }
       }
       @case ('ship') {
-        @switch (itemKey()) {
+        @switch (key()) {
           @case ('small_cargo') {
             <div class="glyph glyph-cargo"></div>
           }

@@ -56,16 +56,14 @@ const HALO_BY_VARIANT: Record<number, string> = {
 export class GameIconComponent {
   readonly kind = input.required<GameIconKind>();
   /** Catalog key; ignored for kind="planet". */
-  // Stryker disable next-line all: input()'s options object must stay a statically-analyzable
-  // literal for Angular's compiler (mutating it breaks every component that imports this one).
-  readonly itemKey = input<string | null>(null, { alias: 'key' });
+  readonly key = input<string | null>(null);
   /** PlanetView.imageVariant; ignored for every other kind. */
   readonly variant = input<number | null>(null);
   readonly size = input<number>(48);
 
-  protected readonly glow = computed(() => GLOW_BY_KEY[this.itemKey() ?? ''] ?? '#7dd3fc');
+  protected readonly glow = computed(() => GLOW_BY_KEY[this.key() ?? ''] ?? '#7dd3fc');
   protected readonly halo = computed(() => HALO_BY_VARIANT[this.variant() ?? 0] ?? HALO_BY_VARIANT[0]);
   protected readonly planetClass = computed(() => `planet-${this.variant() ?? 0}`);
-  protected readonly shipClass = computed(() => `ship-${this.itemKey() ?? ''}`);
-  protected readonly towerClass = computed(() => (this.itemKey() === 'heavy_defense_tower' ? 'tower-heavy' : 'tower-light'));
+  protected readonly shipClass = computed(() => `ship-${this.key() ?? ''}`);
+  protected readonly towerClass = computed(() => (this.key() === 'heavy_defense_tower' ? 'tower-heavy' : 'tower-light'));
 }

@@ -40,7 +40,7 @@
 <div class="app-shell">
   @if (auth.isAuthenticated()) {
     @if (mobileNav.isOpen()) {
-      <div class="sidebar-backdrop" (click)="mobileNav.close()"></div>
+      <div class="sidebar-backdrop" aria-hidden="true" (click)="mobileNav.close()"></div>
     }
     <app-sidebar />
   }

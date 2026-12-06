@@ -5,7 +5,7 @@ import { ImgFallbackDirective } from './img-fallback.directive';
 
 @Component({
   imports: [ImgFallbackDirective],
-  template: `<img appImgFallback #img />`
+  template: `<img appImgFallback #img alt="" />`
 })
 class HostComponent {
   @ViewChild('img') img!: ElementRef<HTMLImageElement>;

@@ -7,6 +7,7 @@ import { of } from 'rxjs';
 
 import { App } from './app';
 import { AuthService } from './core/auth.service';
+import { MobileNavService } from './core/mobile-nav.service';
 
 describe('App', () => {
   let logout: ReturnType<typeof vi.fn>;
@@ -48,5 +49,17 @@ describe('App', () => {
 
     const component = fixture.componentInstance as unknown as { isAdminArea: () => boolean };
     expect(component.isAdminArea()).toBe(false);
+  });
+
+  it('closes the mobile nav drawer when Escape is pressed', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const mobileNav = TestBed.inject(MobileNavService);
+    mobileNav.toggle();
+    expect(mobileNav.isOpen()).toBe(true);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+
+    expect(mobileNav.isOpen()).toBe(false);
   });
 });
