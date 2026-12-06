@@ -143,4 +143,31 @@ describe('MessagesComponent', () => {
     const fixture = await setup();
     expect(fixture.componentInstance.formatTimestamp('2026-01-01T00:00:00Z')).toBe(new Date('2026-01-01T00:00:00Z').toLocaleString());
   });
+
+  it('highlights support requests in the inbox', async () => {
+    const fixture = await setup([message({ id: 1, type: 'SUPPORT', subject: 'Support: Bug' }), message({ id: 2 })]);
+    fixture.detectChanges();
+
+    const rows: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('tbody tr'));
+    expect(rows[0].classList).toContain('support');
+    expect(rows[0].querySelector('.badge-support')).not.toBeNull();
+    expect(rows[1].classList).not.toContain('support');
+  });
+
+  it('reply opens the compose form addressed to the sender with a Re: subject', async () => {
+    const fixture = await setup();
+    const component = fixture.componentInstance;
+
+    component.reply(message({ senderUsername: 'deadlysilence', subject: 'Support: Flotte' }));
+
+    expect(component['composing']()).toBe(true);
+    expect(component['composeForm'].getRawValue()).toEqual({
+      recipientUsername: 'deadlysilence',
+      subject: 'Re: Support: Flotte',
+      body: ''
+    });
+
+    component.reply(message({ subject: 'Re: Support: Flotte' }));
+    expect(component['composeForm'].getRawValue().subject).toBe('Re: Support: Flotte');
+  });
 });

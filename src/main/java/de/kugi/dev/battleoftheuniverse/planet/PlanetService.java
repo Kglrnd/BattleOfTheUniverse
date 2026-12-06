@@ -30,6 +30,7 @@ public class PlanetService {
     private final UserRepository userRepository;
     private final ApplicationEventPublisher events;
     private final PlanetMapper planetMapper;
+    private final UniverseSize universeSize;
     private final SecureRandom random = new SecureRandom();
 
     @Transactional
@@ -53,7 +54,7 @@ public class PlanetService {
 
     /** In bounds, on a usable slot, and not already occupied. */
     public boolean isColonizable(int galaxy, int system, int position) {
-        return SystemLayout.isInBounds(galaxy, system)
+        return universeSize.isInBounds(galaxy, system)
                 && SystemLayout.usablePositions(galaxy, system).contains(position)
                 && planetRepository.findByGalaxyAndSystemAndPosition(galaxy, system, position).isEmpty();
     }
@@ -72,7 +73,7 @@ public class PlanetService {
 
     private int[] randomFreePosition() {
         for (int attempt = 0; attempt < MAX_RANDOM_PLACEMENT_ATTEMPTS; attempt++) {
-            int galaxy = 1 + random.nextInt(SystemLayout.GALAXY_COUNT);
+            int galaxy = 1 + random.nextInt(universeSize.galaxies());
             int system = 1 + random.nextInt(SystemLayout.SYSTEMS_PER_GALAXY);
             List<Integer> usable = List.copyOf(SystemLayout.usablePositions(galaxy, system));
             int position = usable.get(random.nextInt(usable.size()));
@@ -86,7 +87,7 @@ public class PlanetService {
 
     /** Deterministic fallback once random probing can't find a free slot quickly - scans every position in coordinate order. */
     private Optional<int[]> firstFreePosition() {
-        for (int galaxy = 1; galaxy <= SystemLayout.GALAXY_COUNT; galaxy++) {
+        for (int galaxy = 1; galaxy <= universeSize.galaxies(); galaxy++) {
             for (int system = 1; system <= SystemLayout.SYSTEMS_PER_GALAXY; system++) {
                 for (int position : SystemLayout.usablePositions(galaxy, system)) {
                     if (!planetRepository.existsByGalaxyAndSystemAndPosition(galaxy, system, position)) {
@@ -232,7 +233,7 @@ public class PlanetService {
     }
 
     public SystemView getSystemView(int galaxy, int system) {
-        if (!SystemLayout.isInBounds(galaxy, system)) {
+        if (!universeSize.isInBounds(galaxy, system)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "System not found");
         }
 

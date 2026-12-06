@@ -1,6 +1,7 @@
 package de.kugi.dev.battleoftheuniverse.defense;
 
 import de.kugi.dev.battleoftheuniverse.building.BuildingService;
+import de.kugi.dev.battleoftheuniverse.catalog.GameSpeed;
 import de.kugi.dev.battleoftheuniverse.catalog.CatalogService;
 import de.kugi.dev.battleoftheuniverse.catalog.DefenseDefinition;
 import de.kugi.dev.battleoftheuniverse.catalog.Requirement;
@@ -32,6 +33,7 @@ public class DefenseService {
     private final CatalogService catalogService;
     private final ResourceService resourceService;
     private final BuildingService buildingService;
+    private final GameSpeed gameSpeed;
 
     public List<TowerView> listForPlanet(Long planetId) {
         var activeJob = jobRepository.findByPlanetId(planetId);
@@ -50,7 +52,7 @@ public class DefenseService {
                             owned,
                             definition.defense(),
                             definition.baseCost(),
-                            definition.baseBuildTimeSeconds(),
+                            gameSpeed.scaleSeconds(definition.baseBuildTimeSeconds()),
                             isBeingBuilt,
                             isBeingBuilt ? activeJob.get().getQuantity() : null,
                             isBeingBuilt ? activeJob.get().getEndsAt() : null,
@@ -76,7 +78,7 @@ public class DefenseService {
         resourceService.debit(planetId, cost);
 
         Instant startedAt = Instant.now();
-        Instant endsAt = startedAt.plusSeconds((long) definition.baseBuildTimeSeconds() * quantity);
+        Instant endsAt = startedAt.plusSeconds(gameSpeed.scaleSeconds((double) definition.baseBuildTimeSeconds() * quantity));
         try {
             jobRepository.save(new DefenseJob(planetId, towerKey, quantity, startedAt, endsAt));
         } catch (DataIntegrityViolationException e) {

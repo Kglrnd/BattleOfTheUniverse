@@ -28,7 +28,7 @@ class CatalogServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new CatalogService(new JsonSchemaService());
+        service = new CatalogService(new JsonSchemaService(), GameSpeed.NORMAL);
         ReflectionTestUtils.setField(service, "catalogDirPath", catalogDir.toString());
         service.loadAll();
     }

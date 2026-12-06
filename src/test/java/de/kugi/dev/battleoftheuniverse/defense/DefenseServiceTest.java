@@ -1,6 +1,7 @@
 package de.kugi.dev.battleoftheuniverse.defense;
 
 import de.kugi.dev.battleoftheuniverse.building.BuildingService;
+import de.kugi.dev.battleoftheuniverse.catalog.GameSpeed;
 import de.kugi.dev.battleoftheuniverse.catalog.CatalogService;
 import de.kugi.dev.battleoftheuniverse.catalog.DefenseDefinition;
 import de.kugi.dev.battleoftheuniverse.catalog.Requirement;
@@ -49,7 +50,7 @@ class DefenseServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new DefenseService(towerRepository, jobRepository, catalogService, resourceService, buildingService);
+        service = new DefenseService(towerRepository, jobRepository, catalogService, resourceService, buildingService, GameSpeed.NORMAL);
     }
 
     @Test

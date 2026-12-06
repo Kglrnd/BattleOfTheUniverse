@@ -21,16 +21,15 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    # Game settings (GAME_SPEED, GAME_UNIVERSE_GALAXIES, GAME_BOOTSTRAP_*) come straight from .env -
+    # see .env.example. The explicit `environment` entries below take precedence over it.
+    env_file: .env
     environment:
       SPRING_PROFILES_ACTIVE: prod
       DB_URL: jdbc:postgresql://postgres:5432/battleoftheuniverse
       DB_USERNAME: battleoftheuniverse
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8081}
-      # Optional initial admin account (see .env.example / user.AdminAccountBootstrap).
-      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     depends_on:
       postgres:
         condition: service_healthy

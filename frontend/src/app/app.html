@@ -49,4 +49,8 @@
   </main>
 </div>
 
+@if (auth.isAuthenticated() && !auth.isAdmin()) {
+  <app-support-bubble />
+}
+
 <app-footer />

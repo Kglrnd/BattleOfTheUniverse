@@ -64,10 +64,16 @@
               <tr
                 (click)="select(message)"
                 [class.unread]="activeTab() === 'inbox' && !message.readAt"
+                [class.support]="message.type === 'SUPPORT'"
                 [class.selected]="selected()?.id === message.id"
               >
                 <td>{{ activeTab() === 'inbox' ? message.senderUsername : message.recipientUsername }}</td>
-                <td>{{ message.subject }}</td>
+                <td>
+                  @if (message.type === 'SUPPORT') {
+                    <span class="badge-support">{{ t('supportBadge') }}</span>
+                  }
+                  {{ message.subject }}
+                </td>
                 <td>{{ formatTimestamp(message.sentAt) }}</td>
               </tr>
             }
@@ -77,7 +83,7 @@
     </div>
 
     @if (selected(); as message) {
-      <div class="card message-detail">
+      <div class="card message-detail" [class.support]="message.type === 'SUPPORT'">
         <div class="card-header">
           <div class="card-title">{{ message.subject }}</div>
           <div class="card-subtitle">
@@ -86,6 +92,9 @@
         </div>
         <div class="card-content">
           <p class="message-body">{{ message.body }}</p>
+          @if (activeTab() === 'inbox' && message.type !== 'SYSTEM') {
+            <button type="button" class="btn btn-primary" (click)="reply(message)">{{ t('reply') }}</button>
+          }
         </div>
       </div>
     }

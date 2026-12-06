@@ -9,6 +9,8 @@
   --color-accent: #7dd3fc;
   --color-accent-contrast: #0b1620;
   --color-danger: #f87171;
+  /* Support bubble and highlighted support requests in the admin inbox. */
+  --color-support: #fbbf24;
 
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -295,6 +297,10 @@ a {
   color: var(--color-accent-contrast);
   font-size: 0.75rem;
   font-weight: 600;
+}
+
+.badge-unread-support {
+  background: var(--color-support);
 }
 
 /* Below this, touch is the primary input - bump tap targets toward the ~44px recommended minimum. */

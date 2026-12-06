@@ -67,6 +67,14 @@ export class MessagesComponent {
     }
   }
 
+  /** Opens the compose form addressed to the selected message's sender, e.g. to answer a support request. */
+  reply(message: MessageView): void {
+    const subject = message.subject.startsWith('Re: ') ? message.subject : `Re: ${message.subject}`;
+    this.composeForm.setValue({ recipientUsername: message.senderUsername, subject: subject.slice(0, 120), body: '' });
+    this.errorMessage.set(null);
+    this.composing.set(true);
+  }
+
   toggleCompose(): void {
     this.composing.update((v) => !v);
     this.errorMessage.set(null);

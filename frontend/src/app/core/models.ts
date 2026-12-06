@@ -266,7 +266,7 @@ export interface IncomingMovementView {
   arrivesAt: string;
 }
 
-export type MessageType = 'PLAYER' | 'SYSTEM';
+export type MessageType = 'PLAYER' | 'SYSTEM' | 'SUPPORT';
 
 export interface MessageView {
   id: number;
@@ -287,6 +287,20 @@ export interface SendMessageRequest {
 
 export interface UnreadCountView {
   count: number;
+  /** Unread support requests among them (only ever non-zero for admins). */
+  supportCount: number;
+}
+
+export interface SupportRequest {
+  subject: string | null;
+  body: string;
+  /** Client diagnostics (page, app version, browser) appended to the message for the admin. */
+  context: string | null;
+}
+
+export interface UniverseBoundsView {
+  galaxies: number;
+  systemsPerGalaxy: number;
 }
 
 export type SlotStatus = 'OCCUPIED' | 'FREE' | 'VOID' | 'DESTROYED';

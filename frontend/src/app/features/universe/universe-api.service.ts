@@ -11,6 +11,7 @@ import {
   ShipyardQueueView,
   ShipyardView,
   SystemView,
+  UniverseBoundsView,
   UpgradeResponse
 } from '../../core/models';
 
@@ -36,6 +37,10 @@ export class UniverseApiService {
 
   renamePlanet(planetId: number, name: string): Observable<PlanetView> {
     return this.http.patch<PlanetView>(`/api/planets/${planetId}/name`, { name });
+  }
+
+  getBounds(): Observable<UniverseBoundsView> {
+    return this.http.get<UniverseBoundsView>('/api/systems/bounds');
   }
 
   getSystem(galaxy: number, system: number): Observable<SystemView> {

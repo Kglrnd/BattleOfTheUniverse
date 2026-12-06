@@ -38,7 +38,8 @@
     "highscore": "Highscore",
     "features": "Features",
     "jumpToPlanet": "Jump to planet",
-    "jumpToPlanetPlaceholder": "Jump to planet…"
+    "jumpToPlanetPlaceholder": "Jump to planet…",
+    "supportRequests": "Unread support requests"
   },
   "auth": {
     "login": {
@@ -280,7 +281,9 @@
     "noMessages": "No messages.",
     "from": "From",
     "to": "To",
-    "couldNotSend": "Could not send message."
+    "couldNotSend": "Could not send message.",
+    "supportBadge": "Support",
+    "reply": "Reply"
   },
   "highscore": {
     "title": "Highscore",
@@ -581,5 +584,19 @@
         "description": "A hardened emplacement built to stand toe-to-toe with a cruiser."
       }
     }
+  },
+  "support": {
+    "open": "Contact support",
+    "close": "Close",
+    "title": "Support",
+    "intro": "Found a bug, stuck, or have an idea? Write to us – the answer arrives as an in-game message.",
+    "subjectLabel": "Subject (optional)",
+    "messageLabel": "Message",
+    "contextHint": "Current page, game version and browser are attached automatically.",
+    "send": "Send",
+    "sending": "Sending …",
+    "sent": "Thanks! Your request has arrived. You will find the answer under Messages.",
+    "another": "New request",
+    "couldNotSend": "Could not send your request."
   }
 }

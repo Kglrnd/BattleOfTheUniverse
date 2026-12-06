@@ -1,6 +1,7 @@
 package de.kugi.dev.battleoftheuniverse.fleet;
 
 import de.kugi.dev.battleoftheuniverse.building.BuildingService;
+import de.kugi.dev.battleoftheuniverse.catalog.GameSpeed;
 import de.kugi.dev.battleoftheuniverse.catalog.CatalogService;
 import de.kugi.dev.battleoftheuniverse.catalog.DriveScope;
 import de.kugi.dev.battleoftheuniverse.catalog.Requirement;
@@ -104,6 +105,7 @@ public class FleetService {
     private final ApplicationEventPublisher events;
     private final FleetMovementMapper fleetMovementMapper;
     private final ResourceMapper resourceMapper;
+    private final GameSpeed gameSpeed;
 
     public List<ShipyardView> listForPlanet(Long planetId, Long ownerId) {
         List<ShipyardJob> queue = jobRepository.findByPlanetIdOrderByEndsAtAsc(planetId);
@@ -166,7 +168,7 @@ public class FleetService {
         resourceService.debit(planetId, cost);
 
         Instant startedAt = queue.isEmpty() ? Instant.now() : queue.get(queue.size() - 1).getEndsAt();
-        Instant endsAt = startedAt.plusSeconds(unitBuildTimeSeconds(definition, shipyardLevel) * quantity);
+        Instant endsAt = startedAt.plusSeconds(gameSpeed.scaleSeconds((double) normalSpeedUnitBuildSeconds(definition, shipyardLevel) * quantity));
         jobRepository.save(new ShipyardJob(planetId, shipKey, quantity, startedAt, endsAt));
 
         return new ShipyardBuildResponse(shipKey, quantity, endsAt);
@@ -212,7 +214,12 @@ public class FleetService {
     }
 
     /** Each shipyard level speeds up construction (level 0 - no shipyard yet - is baseline speed). */
-    private static long unitBuildTimeSeconds(ShipDefinition definition, int shipyardLevel) {
+    private long unitBuildTimeSeconds(ShipDefinition definition, int shipyardLevel) {
+        return gameSpeed.scaleSeconds(normalSpeedUnitBuildSeconds(definition, shipyardLevel));
+    }
+
+    /** Per-unit build time at game speed 1; a batch is scaled as a whole so fast games don't floor every unit to 1s. */
+    private static long normalSpeedUnitBuildSeconds(ShipDefinition definition, int shipyardLevel) {
         return Math.max(1, Math.round(definition.baseBuildTimeSeconds() / (1.0 + shipyardLevel)));
     }
 
@@ -755,7 +762,7 @@ public class FleetService {
 
     private long travelTimeSeconds(long distance, int shipSpeed, double driveMultiplier) {
         double effectiveSpeed = shipSpeed * driveMultiplier;
-        return Math.max(5, Math.round(distance / effectiveSpeed * 10));
+        return gameSpeed.scaleSeconds(Math.max(5, Math.round(distance / effectiveSpeed * 10)));
     }
 
     /**

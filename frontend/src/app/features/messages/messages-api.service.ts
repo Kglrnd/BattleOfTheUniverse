@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { MessageView, SendMessageRequest, UnreadCountView } from '../../core/models';
+import { MessageView, SendMessageRequest, SupportRequest, UnreadCountView } from '../../core/models';
 
 @Injectable({ providedIn: 'root' })
 export class MessagesApiService {
@@ -22,6 +22,11 @@ export class MessagesApiService {
 
   send(request: SendMessageRequest): Observable<MessageView> {
     return this.http.post<MessageView>('/api/messages', request);
+  }
+
+  /** Sends a support request to the admins (see the support bubble). */
+  sendSupport(request: SupportRequest): Observable<void> {
+    return this.http.post<void>('/api/messages/support', request);
   }
 
   markRead(id: number): Observable<MessageView> {

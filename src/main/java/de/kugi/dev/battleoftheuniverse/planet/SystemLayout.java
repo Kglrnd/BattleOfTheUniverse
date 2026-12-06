@@ -17,16 +17,13 @@ import java.util.TreeSet;
  */
 final class SystemLayout {
 
-    static final int GALAXY_COUNT = 5;
+    /** Default for {@link UniverseSize}; the actual galaxy count is configurable per deployment. */
+    static final int DEFAULT_GALAXY_COUNT = 5;
     static final int SYSTEMS_PER_GALAXY = 100;
     static final int MAX_POSITIONS = 15;
     static final int MIN_USABLE_SLOTS = 10;
 
     private SystemLayout() {
-    }
-
-    static boolean isInBounds(int galaxy, int system) {
-        return galaxy >= 1 && galaxy <= GALAXY_COUNT && system >= 1 && system <= SYSTEMS_PER_GALAXY;
     }
 
     /** Positions 1..{@value #MAX_POSITIONS} that hold a usable slot in this system. */

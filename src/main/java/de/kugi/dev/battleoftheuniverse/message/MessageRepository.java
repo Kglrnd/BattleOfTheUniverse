@@ -12,5 +12,7 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
 
     long countByRecipientUserIdAndReadAtIsNull(Long recipientUserId);
 
+    long countByRecipientUserIdAndTypeAndReadAtIsNull(Long recipientUserId, MessageType type);
+
     Optional<Message> findByIdAndRecipientUserId(Long id, Long recipientUserId);
 }

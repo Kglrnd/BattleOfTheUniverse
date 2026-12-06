@@ -1,4 +1,5 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@angular/aria/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -23,9 +24,12 @@ export class SystemViewComponent {
   private readonly transloco = inject(TranslocoService);
 
   private static readonly MIN_SYSTEM = 1;
-  private static readonly MAX_SYSTEM = 100;
   private static readonly MIN_GALAXY = 1;
-  private static readonly MAX_GALAXY = 5;
+
+  /** Universe size is configurable per deployment (game.universe.galaxies); these fallbacks match the backend defaults. */
+  private readonly boundsResource = rxResource({ stream: () => this.api.getBounds() });
+  protected readonly maxGalaxy = computed(() => this.boundsResource.value()?.galaxies ?? 5);
+  protected readonly maxSystem = computed(() => this.boundsResource.value()?.systemsPerGalaxy ?? 100);
 
   protected readonly system = signal<SystemView | null>(null);
   protected readonly loading = signal(true);
@@ -66,7 +70,7 @@ export class SystemViewComponent {
     let { galaxy, system } = current;
     system -= 1;
     if (system < SystemViewComponent.MIN_SYSTEM) {
-      system = SystemViewComponent.MAX_SYSTEM;
+      system = this.maxSystem();
       galaxy = this.previousGalaxyNumber(galaxy);
     }
     this.goTo(galaxy, system);
@@ -80,7 +84,7 @@ export class SystemViewComponent {
     }
     let { galaxy, system } = current;
     system += 1;
-    if (system > SystemViewComponent.MAX_SYSTEM) {
+    if (system > this.maxSystem()) {
       system = SystemViewComponent.MIN_SYSTEM;
       galaxy = this.nextGalaxyNumber(galaxy);
     }
@@ -142,11 +146,11 @@ export class SystemViewComponent {
   }
 
   private previousGalaxyNumber(galaxy: number): number {
-    return galaxy <= SystemViewComponent.MIN_GALAXY ? SystemViewComponent.MAX_GALAXY : galaxy - 1;
+    return galaxy <= SystemViewComponent.MIN_GALAXY ? this.maxGalaxy() : galaxy - 1;
   }
 
   private nextGalaxyNumber(galaxy: number): number {
-    return galaxy >= SystemViewComponent.MAX_GALAXY ? SystemViewComponent.MIN_GALAXY : galaxy + 1;
+    return galaxy >= this.maxGalaxy() ? SystemViewComponent.MIN_GALAXY : galaxy + 1;
   }
 
   private loadHomeSystem(): void {

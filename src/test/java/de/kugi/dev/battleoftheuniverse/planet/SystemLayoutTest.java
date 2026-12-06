@@ -11,7 +11,7 @@ class SystemLayoutTest {
 
     @Test
     void everySystemHasBetweenTenAndFifteenUsableSlots() {
-        for (int galaxy = 1; galaxy <= SystemLayout.GALAXY_COUNT; galaxy++) {
+        for (int galaxy = 1; galaxy <= SystemLayout.DEFAULT_GALAXY_COUNT; galaxy++) {
             for (int system = 1; system <= SystemLayout.SYSTEMS_PER_GALAXY; system++) {
                 Set<Integer> usable = SystemLayout.usablePositions(galaxy, system);
                 assertThat(usable.size()).isBetween(SystemLayout.MIN_USABLE_SLOTS, SystemLayout.MAX_POSITIONS);
@@ -43,11 +43,11 @@ class SystemLayoutTest {
 
     @Test
     void boundsCheckRejectsOutOfRangeCoordinates() {
-        assertThat(SystemLayout.isInBounds(1, 1)).isTrue();
-        assertThat(SystemLayout.isInBounds(SystemLayout.GALAXY_COUNT, SystemLayout.SYSTEMS_PER_GALAXY)).isTrue();
-        assertThat(SystemLayout.isInBounds(0, 1)).isFalse();
-        assertThat(SystemLayout.isInBounds(1, 0)).isFalse();
-        assertThat(SystemLayout.isInBounds(SystemLayout.GALAXY_COUNT + 1, 1)).isFalse();
-        assertThat(SystemLayout.isInBounds(1, SystemLayout.SYSTEMS_PER_GALAXY + 1)).isFalse();
+        assertThat(UniverseSize.DEFAULT.isInBounds(1, 1)).isTrue();
+        assertThat(UniverseSize.DEFAULT.isInBounds(SystemLayout.DEFAULT_GALAXY_COUNT, SystemLayout.SYSTEMS_PER_GALAXY)).isTrue();
+        assertThat(UniverseSize.DEFAULT.isInBounds(0, 1)).isFalse();
+        assertThat(UniverseSize.DEFAULT.isInBounds(1, 0)).isFalse();
+        assertThat(UniverseSize.DEFAULT.isInBounds(SystemLayout.DEFAULT_GALAXY_COUNT + 1, 1)).isFalse();
+        assertThat(UniverseSize.DEFAULT.isInBounds(1, SystemLayout.SYSTEMS_PER_GALAXY + 1)).isFalse();
     }
 }

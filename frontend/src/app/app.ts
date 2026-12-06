@@ -9,6 +9,7 @@ import { AuthService } from './core/auth.service';
 import { LanguageSwitcherComponent } from './core/language-switcher/language-switcher.component';
 import { MobileNavService } from './core/mobile-nav.service';
 import { SidebarComponent } from './core/sidebar/sidebar.component';
+import { SupportBubbleComponent } from './core/support-bubble/support-bubble.component';
 import { ResourceBarComponent } from './features/universe/resource-bar.component';
 
 @Component({
@@ -21,6 +22,7 @@ import { ResourceBarComponent } from './features/universe/resource-bar.component
     ResourceBarComponent,
     LanguageSwitcherComponent,
     AppFooterComponent,
+    SupportBubbleComponent,
     TranslocoDirective
   ],
   host: { '(document:keydown.escape)': 'mobileNav.close()' },

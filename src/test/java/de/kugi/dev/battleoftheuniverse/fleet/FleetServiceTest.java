@@ -1,6 +1,7 @@
 package de.kugi.dev.battleoftheuniverse.fleet;
 
 import de.kugi.dev.battleoftheuniverse.building.BuildingService;
+import de.kugi.dev.battleoftheuniverse.catalog.GameSpeed;
 import de.kugi.dev.battleoftheuniverse.catalog.CatalogService;
 import de.kugi.dev.battleoftheuniverse.catalog.DriveScope;
 import de.kugi.dev.battleoftheuniverse.catalog.ResourceCost;
@@ -92,7 +93,7 @@ class FleetServiceTest {
     void setUp() {
         service = new FleetService(shipRepository, jobRepository, movementRepository, catalogService,
                 resourceService, planetService, researchService, buildingService, userRepository, events, new FleetMovementMapperImpl(),
-                new ResourceMapperImpl());
+                new ResourceMapperImpl(), GameSpeed.NORMAL);
         origin.setId(ORIGIN_ID);
     }
 

@@ -38,6 +38,7 @@ import java.util.stream.Collectors;
 public class CatalogService {
 
     private final JsonSchemaService jsonSchemaService;
+    private final GameSpeed gameSpeed;
     private final JsonMapper jsonMapper = JsonMapper.builder().build();
     /** Configurable so tests can point it at a throwaway directory instead of the real, gitignored ./config/catalog a dev server also uses. */
     @Value("${game.catalog.dir:config/catalog}")
@@ -118,7 +119,7 @@ public class CatalogService {
     }
 
     public Duration buildTimeFor(BuildingDefinition definition, int targetLevel) {
-        return Duration.ofSeconds((long) definition.baseBuildTimeSeconds() * targetLevel);
+        return gameSpeed.scale(Duration.ofSeconds((long) definition.baseBuildTimeSeconds() * targetLevel));
     }
 
     public ResourceCost costFor(TechnologyDefinition definition, int targetLevel) {
@@ -126,7 +127,7 @@ public class CatalogService {
     }
 
     public Duration researchTimeFor(TechnologyDefinition definition, int targetLevel) {
-        return Duration.ofSeconds((long) definition.baseResearchTimeSeconds() * targetLevel);
+        return gameSpeed.scale(Duration.ofSeconds((long) definition.baseResearchTimeSeconds() * targetLevel));
     }
 
     /**
@@ -135,7 +136,7 @@ public class CatalogService {
      * another full increment on top, rather than production only starting at level 1.
      */
     public double productionPerHour(BuildingDefinition definition, int level) {
-        return definition.baseProductionPerLevel() * (level + 1);
+        return gameSpeed.scaleRate(definition.baseProductionPerLevel() * (level + 1));
     }
 
     public JsonNode schemaFor(CatalogType type) {

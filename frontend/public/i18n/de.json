@@ -38,7 +38,8 @@
     "highscore": "Bestenliste",
     "features": "Features",
     "jumpToPlanet": "Zu Planet springen",
-    "jumpToPlanetPlaceholder": "Zu Planet springen…"
+    "jumpToPlanetPlaceholder": "Zu Planet springen…",
+    "supportRequests": "Ungelesene Support-Anfragen"
   },
   "auth": {
     "login": {
@@ -280,7 +281,9 @@
     "noMessages": "Keine Nachrichten.",
     "from": "Von",
     "to": "An",
-    "couldNotSend": "Nachricht konnte nicht gesendet werden."
+    "couldNotSend": "Nachricht konnte nicht gesendet werden.",
+    "supportBadge": "Support",
+    "reply": "Antworten"
   },
   "highscore": {
     "title": "Bestenliste",
@@ -581,5 +584,19 @@
         "description": "Eine gehärtete Stellung, gebaut, um einem Kreuzer standzuhalten."
       }
     }
+  },
+  "support": {
+    "open": "Support kontaktieren",
+    "close": "Schließen",
+    "title": "Support",
+    "intro": "Fehler gefunden, hängst fest oder hast eine Idee? Schreib uns – die Antwort kommt als Nachricht im Spiel.",
+    "subjectLabel": "Betreff (optional)",
+    "messageLabel": "Nachricht",
+    "contextHint": "Aktuelle Seite, Spielversion und Browser werden automatisch mitgeschickt.",
+    "send": "Absenden",
+    "sending": "Wird gesendet …",
+    "sent": "Danke! Deine Anfrage ist angekommen. Die Antwort findest du unter Nachrichten.",
+    "another": "Weitere Anfrage",
+    "couldNotSend": "Anfrage konnte nicht gesendet werden."
   }
 }

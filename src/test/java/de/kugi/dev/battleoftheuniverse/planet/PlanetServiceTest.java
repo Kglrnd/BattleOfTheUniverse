@@ -37,7 +37,7 @@ class PlanetServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new PlanetService(planetRepository, userRepository, events, new PlanetMapperImpl());
+        service = new PlanetService(planetRepository, userRepository, events, new PlanetMapperImpl(), UniverseSize.DEFAULT);
     }
 
     @Test

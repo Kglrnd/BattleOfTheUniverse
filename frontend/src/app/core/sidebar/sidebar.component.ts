@@ -38,6 +38,7 @@ export class SidebarComponent {
     stream: () => this.messagesApi.unreadCount()
   });
   protected readonly unreadCount = computed(() => this.unreadCountResource.value()?.count ?? 0);
+  protected readonly unreadSupportCount = computed(() => this.unreadCountResource.value()?.supportCount ?? 0);
 
   private readonly currentUrl = toSignal(
     this.router.events.pipe(

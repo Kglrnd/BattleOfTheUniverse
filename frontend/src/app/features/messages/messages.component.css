@@ -45,3 +45,34 @@
 .table tbody tr.selected {
   background: var(--color-surface-alt);
 }
+
+/* Support requests from the support bubble: highlighted so admins spot them among player/system mail. */
+.table tbody tr.support td:first-child {
+  box-shadow: inset 3px 0 0 var(--color-support);
+}
+
+.table tbody tr.support {
+  background: rgba(251, 191, 36, 0.08);
+}
+
+.table tbody tr.support.selected {
+  background: rgba(251, 191, 36, 0.16);
+}
+
+.message-detail.support {
+  border-color: var(--color-support);
+}
+
+.badge-support {
+  display: inline-block;
+  margin-right: 0.4rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: var(--color-support);
+  color: var(--color-accent-contrast);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  vertical-align: middle;
+}

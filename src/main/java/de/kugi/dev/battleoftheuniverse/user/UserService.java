@@ -3,6 +3,7 @@ package de.kugi.dev.battleoftheuniverse.user;
 import de.kugi.dev.battleoftheuniverse.user.dto.AdminUserView;
 import de.kugi.dev.battleoftheuniverse.user.dto.RegisterRequest;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -40,9 +41,20 @@ public class UserService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already registered");
         }
 
-        User user = new User(request.username(), request.email(), passwordEncoder.encode(request.password()));
-        if (request.preferredLanguage() != null) {
-            user.setPreferredLanguage(request.preferredLanguage());
+        return createAccount(request.username(), request.email(), request.password(), Role.PLAYER, request.preferredLanguage());
+    }
+
+    /**
+     * Creates an account and publishes {@link UserRegistered} (so it gets a starter planet like any
+     * self-registered player), without the registration-enabled/duplicate checks of {@link #register}:
+     * for trusted, server-side callers such as {@link AccountBootstrap}, which check for themselves.
+     */
+    @Transactional
+    UserView createAccount(String username, String email, String password, Role role, @Nullable String preferredLanguage) {
+        User user = new User(username, email, passwordEncoder.encode(password));
+        user.setRole(role);
+        if (preferredLanguage != null) {
+            user.setPreferredLanguage(preferredLanguage);
         }
         user = userRepository.save(user);
 

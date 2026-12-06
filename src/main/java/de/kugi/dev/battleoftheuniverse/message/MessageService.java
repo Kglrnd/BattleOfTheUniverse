@@ -2,7 +2,9 @@ package de.kugi.dev.battleoftheuniverse.message;
 
 import de.kugi.dev.battleoftheuniverse.message.dto.MessageView;
 import de.kugi.dev.battleoftheuniverse.message.dto.SendMessageRequest;
+import de.kugi.dev.battleoftheuniverse.message.dto.SupportRequest;
 import de.kugi.dev.battleoftheuniverse.message.dto.UnreadCountView;
+import de.kugi.dev.battleoftheuniverse.user.Role;
 import de.kugi.dev.battleoftheuniverse.user.User;
 import de.kugi.dev.battleoftheuniverse.user.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -43,6 +45,34 @@ public class MessageService {
                 request.subject(), request.body(), MessageType.PLAYER, Instant.now()));
         return new MessageView(message.getId(), senderUsername, recipient.getUsername(),
                 message.getSubject(), message.getBody(), message.getType(), message.getSentAt(), message.getReadAt());
+    }
+
+    /**
+     * Delivers a support request to every active admin (except the sender), as a {@link MessageType#SUPPORT}
+     * message with the subject prefixed in each admin's language and the client context appended to the body.
+     * Admins reply with an ordinary player message.
+     */
+    @Transactional
+    public void sendSupportRequest(Long senderUserId, SupportRequest request) {
+        List<User> admins = userRepository.findByRoleAndActiveTrue(Role.ADMIN).stream()
+                .filter(admin -> !admin.getId().equals(senderUserId))
+                .toList();
+        if (admins.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "No support contact available");
+        }
+
+        Instant now = Instant.now();
+        for (User admin : admins) {
+            Locale locale = resolveLocale(admin.getId());
+            String subject = request.subject() == null || request.subject().isBlank()
+                    ? messageSource.getMessage("message.support.subjectDefault", null, locale)
+                    : messageSource.getMessage("message.support.subject", new Object[]{request.subject().strip()}, locale);
+            String body = request.context() == null || request.context().isBlank()
+                    ? request.body()
+                    : request.body() + "\n\n---\n" + messageSource.getMessage("message.support.context", null, locale)
+                            + ": " + request.context().strip();
+            messageRepository.save(new Message(senderUserId, admin.getId(), subject, body, MessageType.SUPPORT, now));
+        }
     }
 
     /**
@@ -105,7 +135,8 @@ public class MessageService {
     }
 
     public UnreadCountView unreadCount(Long userId) {
-        return new UnreadCountView(messageRepository.countByRecipientUserIdAndReadAtIsNull(userId));
+        return new UnreadCountView(messageRepository.countByRecipientUserIdAndReadAtIsNull(userId),
+                messageRepository.countByRecipientUserIdAndTypeAndReadAtIsNull(userId, MessageType.SUPPORT));
     }
 
     @Transactional

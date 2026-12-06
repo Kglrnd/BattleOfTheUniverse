@@ -64,8 +64,11 @@
     <div class="tree-node">
       <a class="tree-toggle" routerLink="/messages" routerLinkActive="active">
         {{ t('messages') }}
-        @if (unreadCount() > 0) {
-          <span class="badge-unread">{{ unreadCount() }}</span>
+        @if (unreadSupportCount() > 0) {
+          <span class="badge-unread badge-unread-support" [attr.title]="t('supportRequests')">{{ unreadSupportCount() }}</span>
+        }
+        @if (unreadCount() - unreadSupportCount() > 0) {
+          <span class="badge-unread">{{ unreadCount() - unreadSupportCount() }}</span>
         }
       </a>
     </div>

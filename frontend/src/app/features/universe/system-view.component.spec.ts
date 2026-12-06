@@ -32,6 +32,8 @@ function systemView(galaxy: number, system: number, slots: SystemSlotView[]): Sy
   return { galaxy, system, slots };
 }
 
+const getBounds = vi.fn(() => of({ galaxies: 5, systemsPerGalaxy: 100 }));
+
 describe('SystemViewComponent', () => {
   let paramMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   let navigate: ReturnType<typeof vi.fn>;
@@ -54,7 +56,7 @@ describe('SystemViewComponent', () => {
         TranslocoTestingModule.forRoot({ langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' } })
       ],
       providers: [
-        { provide: UniverseApiService, useValue: { getSystem, getHomePlanet } },
+        { provide: UniverseApiService, useValue: { getSystem, getHomePlanet, getBounds } },
         { provide: CurrentPlanetService, useValue: { planets: () => ownedPlanets } },
         { provide: Router, useValue: { navigate } },
         { provide: ActivatedRoute, useValue: { paramMap: paramMap$ } }
@@ -86,7 +88,7 @@ describe('SystemViewComponent', () => {
         TranslocoTestingModule.forRoot({ langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' } })
       ],
       providers: [
-        { provide: UniverseApiService, useValue: { getSystem: vi.fn(() => of(systemView(1, 1, []))), getHomePlanet } },
+        { provide: UniverseApiService, useValue: { getSystem: vi.fn(() => of(systemView(1, 1, []))), getHomePlanet, getBounds } },
         { provide: CurrentPlanetService, useValue: { planets: () => [] } },
         { provide: Router, useValue: { navigate: vi.fn() } },
         { provide: ActivatedRoute, useValue: { paramMap: new BehaviorSubject(convertToParamMap({})) } }

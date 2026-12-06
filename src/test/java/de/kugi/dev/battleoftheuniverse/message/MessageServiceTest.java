@@ -1,6 +1,8 @@
 package de.kugi.dev.battleoftheuniverse.message;
 
 import de.kugi.dev.battleoftheuniverse.message.dto.SendMessageRequest;
+import de.kugi.dev.battleoftheuniverse.message.dto.SupportRequest;
+import de.kugi.dev.battleoftheuniverse.user.Role;
 import de.kugi.dev.battleoftheuniverse.user.User;
 import de.kugi.dev.battleoftheuniverse.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -166,7 +168,66 @@ class MessageServiceTest {
     void unreadCountDelegatesToTheRepository() {
         when(messageRepository.countByRecipientUserIdAndReadAtIsNull(1L)).thenReturn(3L);
 
+        when(messageRepository.countByRecipientUserIdAndTypeAndReadAtIsNull(1L, MessageType.SUPPORT)).thenReturn(2L);
+
         assertThat(service.unreadCount(1L).count()).isEqualTo(3L);
+        assertThat(service.unreadCount(1L).supportCount()).isEqualTo(2L);
+    }
+
+    private static User admin(long id, String language) {
+        User admin = new User("admin" + id, "admin" + id + "@example.com", "hash");
+        admin.setId(id);
+        admin.setRole(Role.ADMIN);
+        admin.setPreferredLanguage(language);
+        return admin;
+    }
+
+    @Test
+    void supportRequestGoesToEveryActiveAdminExceptTheSenderInTheirLanguage() {
+        User german = admin(10L, "de");
+        User english = admin(11L, "en");
+        User sender = admin(1L, "en");
+        when(userRepository.findByRoleAndActiveTrue(Role.ADMIN)).thenReturn(List.of(german, english, sender));
+        when(userRepository.findById(10L)).thenReturn(Optional.of(german));
+        when(userRepository.findById(11L)).thenReturn(Optional.of(english));
+
+        service.sendSupportRequest(1L, new SupportRequest("Flotte hängt", "Meine Flotte kommt nicht an.", "Page: /fleet"));
+
+        ArgumentCaptor<Message> captor = ArgumentCaptor.forClass(Message.class);
+        verify(messageRepository, org.mockito.Mockito.times(2)).save(captor.capture());
+        List<Message> saved = captor.getAllValues();
+        assertThat(saved).extracting(Message::getRecipientUserId).containsExactly(10L, 11L);
+        assertThat(saved).allSatisfy(m -> {
+            assertThat(m.getType()).isEqualTo(MessageType.SUPPORT);
+            assertThat(m.getSenderUserId()).isEqualTo(1L);
+            assertThat(m.getSubject()).isEqualTo("Support: Flotte hängt");
+        });
+        assertThat(saved.get(0).getBody()).isEqualTo("Meine Flotte kommt nicht an.\n\n---\nKontext: Page: /fleet");
+        assertThat(saved.get(1).getBody()).endsWith("---\nContext: Page: /fleet");
+    }
+
+    @Test
+    void supportRequestWithoutSubjectOrContextUsesTheDefaultSubjectAndPlainBody() {
+        User german = admin(10L, "de");
+        when(userRepository.findByRoleAndActiveTrue(Role.ADMIN)).thenReturn(List.of(german));
+        when(userRepository.findById(10L)).thenReturn(Optional.of(german));
+
+        service.sendSupportRequest(1L, new SupportRequest(" ", "Hilfe", null));
+
+        ArgumentCaptor<Message> captor = ArgumentCaptor.forClass(Message.class);
+        verify(messageRepository).save(captor.capture());
+        assertThat(captor.getValue().getSubject()).isEqualTo("Support-Anfrage");
+        assertThat(captor.getValue().getBody()).isEqualTo("Hilfe");
+    }
+
+    @Test
+    void supportRequestFailsWhenNoAdminCanReceiveIt() {
+        when(userRepository.findByRoleAndActiveTrue(Role.ADMIN)).thenReturn(List.of(admin(1L, "en")));
+
+        assertThatThrownBy(() -> service.sendSupportRequest(1L, new SupportRequest(null, "Hilfe", null)))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("No support contact");
+        verify(messageRepository, never()).save(any());
     }
 
     @Test
