@@ -38,71 +38,86 @@ $ ssh-keygen -t ed25519 -f ~/.ssh/oracle_botu -C "botu-beta"
 $ cat ~/.ssh/oracle_botu.pub      # diesen Inhalt brauchst du gleich
 ```
 
-## 3. VM erstellen
+## 3. VM per Terraform-Stack erstellen
 
-In der Oracle-Konsole: *☰ → Compute → Instances → Create instance*.
+Die VM samt Netzwerk beschreibt der Terraform-Stack in [`oracle/main.tf`](oracle/main.tf). Oracles
+*Resource Manager* führt ihn direkt in der Konsole aus, du musst lokal nichts installieren. Der Stack legt an:
 
-| Feld | Wert |
-|---|---|
-| Name | `botu-beta` |
-| Image | *Change image* → **Canonical Ubuntu 24.04** (nicht „Minimal“) |
-| Shape | *Change shape* → **Ampere** → `VM.Standard.A1.Flex`, **2 OCPUs, 12 GB RAM** |
-| Networking | *Create new virtual cloud network*, **Assign a public IPv4 address: ja** |
-| Add SSH keys | *Paste public keys* → Inhalt von `~/.ssh/oracle_botu.pub` |
-| Boot volume | Standard (≈47 GB) reicht |
+- ein eigenes Netzwerk (VCN, Subnetz, Internet-Gateway) mit **Ports 22, 80 und 443 offen**,
+- die VM `botu-beta`: `VM.Standard.A1.Flex` (Ampere), **2 OCPUs, 12 GB RAM**, das neueste
+  **Canonical Ubuntu 24.04**, mit **öffentlicher IP** und deinem SSH-Schlüssel,
+- ein cloud-init-Skript, das beim ersten Start die VM-Firewall öffnet, Updates einspielt und
+  Docker installiert (siehe Schritt 4 und 5).
 
-*Create* klicken. Nach 1–2 Minuten steht die Instanz auf **Running**. Die **Public IP address**
-notieren, im Folgenden heißt sie `<IP>`.
+Vorgehen:
 
-> **„Out of capacity for shape VM.Standard.A1.Flex“?** Das kommt bei Ampere häufig vor. Wähle
-> unter *Placement* eine andere *Availability Domain* oder versuche es ein paar Stunden später erneut.
+1. Den Stack als Zip packen (oder den Repo-Ordner später direkt als *Folder* hochladen):
+   ```sh
+   $ cd BattleOfTheUniverse/deploy/oracle && zip ~/botu-stack.zip main.tf
+   ```
+2. In der Oracle-Konsole: *☰ → Developer Services → Resource Manager → Stacks → Create stack*.
+   *My configuration* → *.Zip file* → `botu-stack.zip` hochladen. Name z. B. `botu-beta`,
+   Compartment: dein Root-Compartment (Standard). *Next*.
+3. Variablen ausfüllen:
 
-Verbindung testen:
+   | Variable | Wert |
+   |---|---|
+   | `ssh_public_key` | Inhalt von `~/.ssh/oracle_botu.pub` (eine Zeile, beginnt mit `ssh-ed25519`) |
+   | `availability_domain_number` | `1` (bei „Out of capacity“ später `2` oder `3`) |
+   | `ocpus` / `memory_in_gbs` | `2` / `12` so lassen (Always Free erlaubt zusammen bis 4 / 24) |
+   | `compartment_ocid` | vorausgefüllt, so lassen |
+
+4. *Next* → **Run apply** ankreuzen → *Create*. Nach 2–3 Minuten steht der Job auf
+   **Succeeded**. Unter *Job details → Outputs* stehen `public_ip` (im Folgenden `<IP>`) und der
+   fertige `ssh`-Befehl.
+
+> **„Out of capacity for shape VM.Standard.A1.Flex“?** Das kommt bei Ampere häufig vor. Im Stack
+> *Edit → Edit stack → Next*, `availability_domain_number` auf `2` oder `3` setzen, speichern und
+> *Apply* erneut ausführen. Klappt keine, ein paar Stunden später nochmal *Apply* starten.
+> Was schon angelegt wurde (Netzwerk), bleibt stehen und wird wiederverwendet.
+
+Später ändern oder entfernen: Nach Änderungen an `main.tf` neu zippen, unter *Edit stack* hochladen,
+dann *Apply*. *Destroy* löscht VM **und alle Spielstände** darauf. Ein neueres Ubuntu-Image oder
+ein geändertes cloud-init-Skript bauen die bestehende VM bewusst **nicht** neu.
+
+## 4. Ports 80 und 443: schon offen
+
+Bei Oracle blockieren **zwei** Firewalls, beide erledigt der Stack:
+
+- **Security List** (Oracle-Konsole): der Stack legt die Regeln für 22, 80 und 443 an.
+- **iptables in der VM**: Oracles Ubuntu-Image blockt alles außer SSH. cloud-init fügt beim ersten
+  Start `ACCEPT`-Regeln für 80/443 vor der `REJECT`-Regel ein und speichert sie dauerhaft.
+
+Prüfen kannst du das nach Schritt 5 mit `sudo iptables -L INPUT --line-numbers`: die
+`ACCEPT`-Zeilen für `dpt:http`/`dpt:https` müssen über
+`REJECT … reject-with icmp-host-prohibited` stehen.
+
+## 5. Erster Login: auf cloud-init warten
+
+cloud-init braucht nach dem Start der VM noch etwa 5 Minuten (Updates, Docker). Verbinden und warten,
+bis es fertig ist:
 
 ```sh
 $ ssh -i ~/.ssh/oracle_botu ubuntu@<IP>
+ubuntu$ cloud-init status --wait          # wartet bis "status: done"
+ubuntu$ exit
+$ ssh -i ~/.ssh/oracle_botu ubuntu@<IP>   # neu einloggen, damit die docker-Gruppe greift
+ubuntu$ docker run --rm hello-world       # Test
 ```
 
-## 4. Ports 80 und 443 öffnen (zwei Stellen!)
-
-Das ist der häufigste Stolperstein. Bei Oracle blockieren **zwei** Firewalls, und beide müssen
-offen sein.
-
-**a) Security List in der Oracle-Konsole**
-
-*Instanz → Primary VNIC → Subnet → Security → Security List „Default Security List…“ → Security
-rules → Add Ingress Rules*. Zwei Regeln anlegen:
-
-| Source CIDR | IP Protocol | Destination Port Range |
-|---|---|---|
-| `0.0.0.0/0` | TCP | `80` |
-| `0.0.0.0/0` | TCP | `443` |
-
-**b) iptables in der VM.** Oracles Ubuntu-Image blockt zusätzlich alles außer SSH:
+Meldet `cloud-init status` `error`, zeigt `sudo tail -50 /var/log/cloud-init-output.log` den
+Grund. Die Schritte lassen sich dann von Hand nachholen:
 
 ```sh
 ubuntu$ sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
 ubuntu$ sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 443 -j ACCEPT
 ubuntu$ sudo netfilter-persistent save
-```
-
-(Die Regeln müssen *vor* der `REJECT`-Regel stehen, deshalb `-I INPUT 6`. Prüfen mit
-`sudo iptables -L INPUT --line-numbers`: die beiden `ACCEPT`-Zeilen für `dpt:http`/`dpt:https`
-müssen über `REJECT … reject-with icmp-host-prohibited` stehen.)
-
-## 5. System aktualisieren und Docker installieren
-
-```sh
-ubuntu$ sudo apt update && sudo apt -y full-upgrade
 ubuntu$ curl -fsSL https://get.docker.com | sudo sh
 ubuntu$ sudo usermod -aG docker ubuntu
-ubuntu$ exit
-$ ssh -i ~/.ssh/oracle_botu ubuntu@<IP>        # neu einloggen, damit die docker-Gruppe greift
-ubuntu$ docker run --rm hello-world               # Test
 ```
 
-Sicherheitsupdates spielt Ubuntu über `unattended-upgrades` schon automatisch ein. Wenn
-`full-upgrade` einen neuen Kernel installiert hat: `sudo reboot`, dann neu verbinden.
+Sicherheitsupdates spielt Ubuntu danach über `unattended-upgrades` automatisch ein. Liegt
+`/var/run/reboot-required` vor (neuer Kernel): `sudo reboot`, dann neu verbinden.
 
 ## 6. Kostenlose Adresse bei DuckDNS
 
@@ -113,8 +128,8 @@ Sicherheitsupdates spielt Ubuntu über `unattended-upgrades` schon automatisch e
 Prüfen (auf deinem PC): `nslookup botu-beta.duckdns.org` muss `<IP>` liefern.
 
 Die öffentliche IP einer Oracle-Instanz bleibt gleich, solange die Instanz existiert. Neustarts
-sind kein Problem. Nur wenn du die Instanz löschst und neu anlegst, musst du die IP bei DuckDNS
-aktualisieren.
+sind kein Problem. Nur wenn du die Instanz löschst und neu anlegst (z. B. *Destroy* + *Apply* des
+Stacks), musst du die IP bei DuckDNS aktualisieren.
 
 ## 7. Spiel holen und konfigurieren
 
@@ -251,7 +266,8 @@ Datenbankänderungen spielt Liquibase beim Start automatisch ein. Spielstände b
 
 | Problem | Ursache / Lösung |
 |---|---|
-| Seite lädt nicht, Timeout | Ports nicht offen. **Beide** Stellen aus Schritt 4 prüfen. Test vom PC: `curl -I http://botu-beta.duckdns.org` sollte eine Antwort von Caddy liefern. |
+| Stack-Job schlägt fehl: „Out of capacity“ | Andere Availability Domain, siehe Schritt 3. |
+| Seite lädt nicht, Timeout | Ports nicht offen. **Beide** Stellen aus Schritt 4 prüfen (cloud-init fertig? Schritt 5). Test vom PC: `curl -I http://botu-beta.duckdns.org` sollte eine Antwort von Caddy liefern. |
 | Caddy bekommt kein Zertifikat | DNS zeigt nicht auf die VM (`nslookup`), oder Port 80 ist zu (Let's Encrypt prüft über Port 80). |
 | `502 Bad Gateway` | Die Container laufen nicht oder starten noch. `docker compose ps` und `docker compose logs backend --tail 100` ansehen. |
 | Einladungslink „ungültig oder abgelaufen“ | Links gelten 24 h und nur einmal. Neuen erzeugen: Admin → Benutzer → Einladungslink (für Bloody selbst: `GAME_BOOTSTRAP_INVITE_ON_STARTUP`, siehe Schritt 8). |
